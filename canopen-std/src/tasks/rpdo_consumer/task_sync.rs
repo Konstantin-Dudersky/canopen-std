@@ -16,7 +16,7 @@ impl TaskSync {
         }
 
         Err(Error::TaskEnded {
-            description: "RpdoConsumer/TaskSync",
+            description: "RpdoConsumer/TaskSync".into(),
         })
     }
 }

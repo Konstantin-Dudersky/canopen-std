@@ -23,6 +23,7 @@ pub enum AccessType {
 }
 
 impl AccessType {
+    /// Представление в файле EDS
     pub fn to_eds(&self) -> &'static str {
         match self {
             AccessType::Rw => "rw",

@@ -46,7 +46,7 @@ impl TaskMain {
         }
 
         Err(Error::TaskEnded {
-            description: "RpdoConsumer/TaskMain",
+            description: "RpdoConsumer/TaskMain".into(),
         })
     }
 }

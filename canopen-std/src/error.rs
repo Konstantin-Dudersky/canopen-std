@@ -34,14 +34,14 @@ pub enum Error {
     Overflow,
 
     #[error("Tokio task ended. Name: {description}")]
-    TaskEnded { description: &'static str },
+    TaskEnded { description: String },
 
     /// No object exists at the requested (index, subindex).
-    #[error("Object not found")]
-    ObjectNotFound,
+    #[error("Object not found. Index: {index:X}")]
+    ObjectNotFound { index: u16 },
 
     /// No entry exists at the requested (index, subindex).
-    #[error("Entry not found. Index: {index}, subindex: {subindex}")]
+    #[error("Entry not found. Index: {index:X}, subindex: {subindex}")]
     EntryNotFound { index: u16, subindex: u8 },
 
     /// A node id outside the valid `1..=127` range was supplied.
@@ -90,4 +90,10 @@ pub enum Error {
     /// A block-transfer CRC did not match the received data.
     #[error("Crc mismatch")]
     CrcMismatch,
+
+    #[error("Send channel closed")]
+    SendChannelClosed,
+
+    #[error("Send channel full")]
+    SendChannelFull,
 }

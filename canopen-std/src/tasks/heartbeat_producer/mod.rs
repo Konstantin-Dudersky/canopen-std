@@ -1,18 +1,20 @@
 use std::{collections::HashMap, sync::Arc, time::Duration};
 
+use crate::{
+    Error, MsgOut,
+    core::nmt::{NmtStateMachine, encode_heartbeat, heartbeat_cob_id},
+    objects::ObjectDictionary,
+    tasks::try_send_and_check::TrySendAndCheck,
+    types::NodeId,
+};
 use tokio::{
     sync::{Mutex, mpsc},
     time::sleep,
 };
 
-use crate::{
-    Error, MsgOut,
-    core::nmt::{NmtStateMachine, encode_heartbeat, heartbeat_cob_id},
-    objects::ObjectDictionary,
-    types::NodeId,
-};
-
 use super::{StartupInfo, startup_info::id_to_string};
+
+const TASK_NAME: &str = "Heartbeat Producer";
 
 pub struct TaskHeartbeatProducer {
     pub output: mpsc::Sender<MsgOut>,
@@ -56,11 +58,11 @@ impl TaskHeartbeatProducer {
             let nmt_state = self.nmt_state.lock().await.state();
             let data = encode_heartbeat(nmt_state).to_vec();
 
-            let msg_out = MsgOut::CanFrame {
-                id: cob_id_heartbeat,
+            let msg_out = MsgOut::FrameToBus {
+                cob_id: cob_id_heartbeat,
                 data,
             };
-            self.output.send(msg_out).await.unwrap();
+            self.output.try_send_and_check(msg_out, TASK_NAME)?;
             sleep(heartbeat_time).await;
         }
     }

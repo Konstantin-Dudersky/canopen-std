@@ -121,7 +121,10 @@ impl ObjectDictionary {
     /// Returns [`Error::ObjectNotFound`] if absent, or [`Error::WriteOnly`] if
     /// the object is not readable.
     pub fn read(&self, addr: Address) -> Result<Value, Error> {
-        let entry = self.entries.get(&addr).ok_or(Error::ObjectNotFound)?;
+        let entry = self
+            .entries
+            .get(&addr)
+            .ok_or(Error::ObjectNotFound { index: addr.index })?;
         if !entry.access.is_readable() {
             return Err(Error::WriteOnly);
         }
@@ -135,7 +138,10 @@ impl ObjectDictionary {
     /// writable, or [`Error::TypeMismatch`] if `value`'s type differs from the
     /// stored object's type.
     pub fn write(&mut self, addr: Address, value: Value) -> Result<(), Error> {
-        let entry = self.entries.get_mut(&addr).ok_or(Error::ObjectNotFound)?;
+        let entry = self
+            .entries
+            .get_mut(&addr)
+            .ok_or(Error::ObjectNotFound { index: addr.index })?;
         if !entry.access.is_writable() {
             return Err(Error::ReadOnly);
         }
@@ -155,7 +161,10 @@ impl ObjectDictionary {
     /// Returns [`Error::ObjectNotFound`] if absent or [`Error::TypeMismatch`] on
     /// a type mismatch.
     pub fn set(&mut self, addr: Address, value: Value) -> Result<(), Error> {
-        let entry = self.entries.get_mut(&addr).ok_or(Error::ObjectNotFound)?;
+        let entry = self
+            .entries
+            .get_mut(&addr)
+            .ok_or(Error::ObjectNotFound { index: addr.index })?;
         if entry.value.data_type() != value.data_type() {
             return Err(Error::TypeMismatch);
         }
@@ -194,7 +203,7 @@ mod tests {
     fn read_missing_object_errors() {
         assert!(matches!(
             od().read(Address::new(0x9999, 0)),
-            Err(Error::ObjectNotFound)
+            Err(Error::ObjectNotFound { index: 0x9999 })
         ));
     }
 

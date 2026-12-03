@@ -1,10 +1,12 @@
+use serde::{Deserialize, Serialize};
+
 use crate::eds::EdsError;
 
 /// A CANopen basic data type.
 ///
 /// The discriminant is the CiA 301 data type index (the object index under
 /// which the type is described, e.g. `UNSIGNED32` is `0x0007`).
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Default, Deserialize, Eq, PartialEq, Serialize)]
 #[non_exhaustive]
 pub enum DataType {
     /// `BOOLEAN` (0x0001), 1 byte.
@@ -16,6 +18,7 @@ pub enum DataType {
     /// `INTEGER32` (0x0004), 4 bytes.
     Integer32 = 0x04,
     /// `UNSIGNED8` (0x0005), 1 byte.
+    #[default]
     Unsigned8 = 0x05,
     /// `UNSIGNED16` (0x0006), 2 bytes.
     Unsigned16 = 0x06,
@@ -125,6 +128,7 @@ impl DataType {
         }
     }
 
+    /// Размер типа в битах (для фиксированных типов). Для переменных типов возвращает `0`.
     pub const fn bit_size(self) -> usize {
         match self.fixed_size_bits() {
             Some(n) => n,

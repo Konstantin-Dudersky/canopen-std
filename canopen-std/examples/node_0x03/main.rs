@@ -24,9 +24,7 @@ async fn main() {
         input: rx_to_canopen,
         output: tx_from_canopen,
         node_id: 0x03,
-        eds_file: include_str!(
-            "/home/konstantin/projects/plc-modules/firmware/ek_modules_eds_dbc/EDS/EK-IO-DQ-v0.2.0.eds"
-        ),
+        eds_file: include_str!("/mnt/data/projects/ek_modules_eds_dbc/EDS/EK-IO-DQ-v0.2.0.eds"),
         objects: vec![
             objects::ProducerHeartbeatTime {
                 heartbeat_time: Duration::from_millis(500),
@@ -54,7 +52,7 @@ pub async fn counter(tx: mpsc::Sender<MsgIn>) {
     let mut counter = 0;
     loop {
         sleep(Duration::from_millis(100)).await;
-        tx.send(MsgIn::ObjectDictdChange {
+        tx.send(MsgIn::ObjectDictWrite {
             index: 0x2000,
             subindex: 0,
             value: Value::Unsigned16(counter),

@@ -26,6 +26,8 @@
 //! assert!(od.write(Address::new(0x1000, 0), Value::Unsigned32(1)).is_err()); // read-only
 //! ```
 
+use comfy_table::{ContentArrangement, Table, presets::UTF8_FULL};
+
 use crate::{
     Error,
     types::{Entry, NodeId, Object, Value},
@@ -37,15 +39,6 @@ use crate::{
 pub struct ObjectDictionary {
     objects: Vec<Object>,
     pub(crate) node_id: NodeId,
-}
-
-impl Default for ObjectDictionary {
-    fn default() -> Self {
-        Self {
-            objects: vec![],
-            node_id: NodeId::new(1).unwrap(),
-        }
-    }
 }
 
 impl ObjectDictionary {
@@ -74,6 +67,7 @@ impl ObjectDictionary {
         object.get_entry(subindex)
     }
 
+    /// Вернуть объкт по индексу, если есть
     pub fn get_object(&self, index: u16) -> Option<&Object> {
         self.objects.iter().find(|o| o.index() == index)
     }
@@ -83,8 +77,12 @@ impl ObjectDictionary {
     /// Returns [`Error::ObjectNotFound`] if absent, or [`Error::WriteOnly`] if
     /// the object is not readable.
     pub fn read(&self, index: u16, subindex: u8) -> Result<Value, Error> {
-        let object = self.get_object(index).ok_or(Error::ObjectNotFound)?;
-        let entry = object.get_entry(subindex).ok_or(Error::ObjectNotFound)?;
+        let object = self
+            .get_object(index)
+            .ok_or(Error::ObjectNotFound { index })?;
+        let entry = object
+            .get_entry(subindex)
+            .ok_or(Error::EntryNotFound { index, subindex })?;
         if !entry.access_type.is_readable() {
             return Err(Error::WriteOnly);
         }
@@ -102,10 +100,10 @@ impl ObjectDictionary {
             .objects
             .iter_mut()
             .find(|o| o.index() == index)
-            .ok_or(Error::ObjectNotFound)?;
+            .ok_or(Error::ObjectNotFound { index })?;
         let entry = object
             .get_entry_mut(subindex)
-            .ok_or(Error::ObjectNotFound)?;
+            .ok_or(Error::EntryNotFound { index, subindex })?;
 
         if !entry.access_type.is_writable() {
             return Err(Error::ReadOnly);
@@ -130,10 +128,10 @@ impl ObjectDictionary {
             .objects
             .iter_mut()
             .find(|o| o.index() == index)
-            .ok_or(Error::ObjectNotFound)?;
+            .ok_or(Error::ObjectNotFound { index })?;
         let entry = object
             .get_entry_mut(subindex)
-            .ok_or(Error::ObjectNotFound)?;
+            .ok_or(Error::EntryNotFound { index, subindex })?;
 
         if entry.value.data_type() != value.data_type() {
             return Err(Error::TypeMismatch);
@@ -142,8 +140,26 @@ impl ObjectDictionary {
         Ok(())
     }
 
+    /// Returns an iterator over the entries of object dictionary
     pub fn iter(&self) -> impl Iterator<Item = &Object> {
         self.objects.iter()
+    }
+
+    /// Вывести содержимое объектного словаря в консоль
+    pub fn print_table(&self) {
+        println!("The contents of the object dictionary:");
+        let mut table = Table::new();
+        table
+            .load_style(UTF8_FULL.with_rounded_corners())
+            .set_width(80)
+            .set_content_arrangement(ContentArrangement::Dynamic)
+            .set_header(vec!["Index /\nsubindex", "Description", "Value", "Type"]);
+        for object in self.iter() {
+            for row in object.to_table_rows() {
+                table.add_row(row);
+            }
+        }
+        println!("{table}");
     }
 }
 
@@ -153,8 +169,8 @@ mod tests {
 
     use super::*;
 
-    fn od() -> ObjectDictionary {
-        let mut od = ObjectDictionary::new(NodeId::new(1).unwrap());
+    fn od() -> anyhow::Result<ObjectDictionary> {
+        let mut od = ObjectDictionary::new(NodeId::new(1)?);
         // 0x1000 Device type — read-only constant.
         od.insert_object(ObjectVar {
             index: 0x1000,
@@ -171,41 +187,49 @@ mod tests {
             pdo_mapping: false,
             value: Value::Unsigned16(1000),
         });
-        od
+        Ok(od)
     }
 
     #[test]
-    fn read_returns_stored_value() {
-        assert_eq!(od().read(0x1000, 0).unwrap(), Value::Unsigned32(0x192));
+    fn read_returns_stored_value() -> anyhow::Result<()> {
+        assert_eq!(od()?.read(0x1000, 0)?, Value::Unsigned32(0x192));
+        Ok(())
     }
 
     #[test]
-    fn read_missing_object_errors() {
-        assert!(matches!(od().read(0x9999, 0), Err(Error::ObjectNotFound)));
+    fn read_missing_object_errors() -> anyhow::Result<()> {
+        assert!(matches!(
+            od()?.read(0x9999, 0),
+            Err(Error::ObjectNotFound { index: 0x9999 })
+        ));
+        Ok(())
     }
 
     #[test]
-    fn write_updates_value() {
-        let mut od = od();
-        od.write(0x1017, 0, Value::Unsigned16(500)).unwrap();
-        assert_eq!(od.read(0x1017, 0).unwrap(), Value::Unsigned16(500));
+    fn write_updates_value() -> anyhow::Result<()> {
+        let mut od = od()?;
+        od.write(0x1017, 0, Value::Unsigned16(500))?;
+        assert_eq!(od.read(0x1017, 0)?, Value::Unsigned16(500));
+        Ok(())
     }
 
     #[test]
-    fn write_read_only_object_errors() {
-        let mut od = od();
+    fn write_read_only_object_errors() -> anyhow::Result<()> {
+        let mut od = od()?;
         assert!(matches!(
             od.write(0x1000, 0, Value::Unsigned32(1)),
             Err(Error::ReadOnly)
         ));
+        Ok(())
     }
 
     #[test]
-    fn write_wrong_type_errors() {
-        let mut od = od();
+    fn write_wrong_type_errors() -> anyhow::Result<()> {
+        let mut od = od()?;
         assert!(matches!(
             od.write(0x1017, 0, Value::Unsigned32(1)),
             Err(Error::TypeMismatch)
         ));
+        Ok(())
     }
 }

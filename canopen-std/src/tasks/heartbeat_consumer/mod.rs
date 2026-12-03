@@ -23,14 +23,13 @@ pub struct TaskHeartbeatConsumer {
 
 impl TaskHeartbeatConsumer {
     pub async fn run(self) -> Result<(), crate::Error> {
-        let obj0x1016 = self.od.lock().await.read_consumer_heartbeat_time().unwrap();
+        let obj0x1016 = self.od.lock().await.read_consumer_heartbeat_time()?;
 
         let error_behavior = self
             .od
             .lock()
             .await
-            .read_error_behavior()
-            .unwrap()
+            .read_error_behavior()?
             .communication_error;
 
         let mut state = HeartbeatConsumerState::new();

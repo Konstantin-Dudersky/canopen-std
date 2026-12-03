@@ -189,7 +189,9 @@ impl SdoServer {
         let addr = req_address(req);
         let value = match od.read(addr.index, addr.subindex) {
             Ok(v) => v,
-            Err(Error::ObjectNotFound) => return abort(addr, SdoAbortCode::ObjectDoesNotExist),
+            Err(Error::ObjectNotFound { .. }) => {
+                return abort(addr, SdoAbortCode::ObjectDoesNotExist);
+            }
             Err(Error::WriteOnly) => return abort(addr, SdoAbortCode::ReadOfWriteOnly),
             Err(_) => return abort(addr, SdoAbortCode::General),
         };

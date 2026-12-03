@@ -292,7 +292,9 @@ pub fn unpack<const N: usize>(
         let width = byte_width(entry.bit_length)?;
         let data_type = od
             .entry(entry.address)
-            .ok_or(Error::ObjectNotFound)?
+            .ok_or(Error::ObjectNotFound {
+                index: entry.address.index,
+            })?
             .value
             .data_type();
         if data_type.size() != width {

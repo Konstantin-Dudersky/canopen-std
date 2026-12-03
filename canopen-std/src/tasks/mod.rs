@@ -11,11 +11,12 @@ mod startup_info;
 mod sync_consumer;
 mod sync_producer;
 mod tpdo_producer;
+mod try_send_and_check;
 
 pub use {
     heartbeat_consumer::TaskHeartbeatConsumer, heartbeat_producer::TaskHeartbeatProducer,
     input::Input, nmt_master::TaskNmtMaster, nmt_slave::TaskNmtSlave, od_change::TaskOdChange,
-    rpdo_consumer::TaskRpdoConsumer, sdo_server::TaskSdoServer, startup_info::StartupInfo,
-    sync_consumer::TaskSyncConsumer, sync_producer::TaskSyncProducer,
+    rpdo_consumer::TaskRpdoConsumer, sdo_client::TaskSdoClient, sdo_server::TaskSdoServer,
+    startup_info::StartupInfo, sync_consumer::TaskSyncConsumer, sync_producer::TaskSyncProducer,
     tpdo_producer::TaskTpdoProducer,
 };

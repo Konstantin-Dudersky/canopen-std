@@ -85,7 +85,7 @@ impl TaskRpdoConsumer {
         }
 
         Err(Error::TaskEnded {
-            description: "TaskRpdoConsumer",
+            description: "TaskRpdoConsumer".into(),
         })
     }
 }

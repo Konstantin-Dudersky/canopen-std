@@ -1,17 +1,16 @@
-// #![warn(clippy::unwrap_used)]
-// #![warn(missing_docs)]
+//! CANopen узел
 
 mod canopen_node;
+mod cob_id_serde;
 mod core;
+/// Electronic Data Sheet (EDS)
+pub mod eds;
 mod error;
 mod msg_in;
 mod msg_out;
 pub mod objects;
 mod tasks;
 pub mod types;
-
-/// Electronic Data Sheet (EDS)
-pub mod eds;
 
 pub use {
     canopen_node::CANopenNode, core::nmt::NmtCommand, core::object_dictionary::Address, core::sdo,

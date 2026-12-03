@@ -1,3 +1,5 @@
+//! Типы данных
+
 mod attributes;
 mod byte_string;
 mod entry;

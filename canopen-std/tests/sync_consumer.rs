@@ -40,8 +40,8 @@ async fn sync_consumer() {
 
     // Отправляем в CANopen полученное по шине SYNC
     tx_to_canopen
-        .send(MsgIn::CanFrame {
-            id: StandardId::new(0x080).unwrap().into(),
+        .send(MsgIn::FrameFromBus {
+            cob_id: StandardId::new(0x080).unwrap().into(),
             data: vec![0x17],
         })
         .await

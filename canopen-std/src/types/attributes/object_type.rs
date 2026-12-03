@@ -1,9 +1,15 @@
 use crate::eds::EdsError;
 
+/// Тип объекта
 #[derive(Debug, Clone, Copy, PartialEq)]
 pub enum ObjectType {
+    /// Переменная
     Var,
+
+    /// Массив
     Array,
+
+    /// Запись
     Record,
 }
 

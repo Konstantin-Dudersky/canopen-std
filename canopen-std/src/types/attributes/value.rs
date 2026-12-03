@@ -1,6 +1,7 @@
 use std::fmt::Display;
 
 use bitvec::{field::BitField, order::Msb0, slice::BitSlice};
+use serde::{Deserialize, Serialize};
 
 use crate::Error;
 
@@ -8,7 +9,7 @@ use super::super::{ByteString, byte_string::MAX_STRING_LEN};
 use super::DataType;
 
 /// A typed CANopen value.
-#[derive(Debug, Clone, Copy, PartialEq)]
+#[derive(Clone, Copy, Debug, Deserialize, PartialEq, Serialize)]
 #[non_exhaustive]
 pub enum Value {
     /// A `BOOLEAN`.
@@ -91,8 +92,14 @@ impl Value {
             Value::Unsigned8(v) => buf[start..stop].store_le(*v),
             Value::Unsigned16(v) => buf[start..stop].store_le(*v),
             Value::Unsigned32(_) => todo!(),
-            Value::Real32(_) => todo!(),
-            Value::Real64(_) => todo!(),
+            Value::Real32(v) => {
+                let v: u32 = v.to_bits();
+                buf[start..stop].store_le(v)
+            }
+            Value::Real64(v) => {
+                let v: u64 = v.to_bits();
+                buf[start..stop].store_le(v)
+            }
             Value::Integer64(_) => todo!(),
             Value::Unsigned64(_) => todo!(),
             Value::VisibleString(_) => todo!(),
@@ -214,6 +221,22 @@ impl Value {
         Ok(v)
     }
 
+    /// Достать данные из `Value::Integer32`, или вернуть ошибку
+    #[track_caller]
+    pub fn get_integer32(&self) -> Result<i32, Error> {
+        match self {
+            Value::Integer32(v) => Ok(*v),
+            _ => {
+                let loc = std::panic::Location::caller();
+                Err(Error::TypeMismatch2 {
+                    value: *self,
+                    location: loc.to_string(),
+                })
+            }
+        }
+    }
+
+    /// Достать данные из `Value::Unsigned8`, или вернуть ошибку
     #[track_caller]
     pub fn get_unsigned8(&self) -> Result<u8, Error> {
         match self {
@@ -228,6 +251,7 @@ impl Value {
         }
     }
 
+    /// Достать данные из `Value::Unsigned16`, или вернуть ошибку
     #[track_caller]
     pub fn get_unsigned16(&self) -> Result<u16, Error> {
         match self {
@@ -242,6 +266,7 @@ impl Value {
         }
     }
 
+    /// Достать данные из `Value::Unsigned32`, или вернуть ошибку
     #[track_caller]
     pub fn get_unsigned32(&self) -> Result<u32, Error> {
         match self {
@@ -277,7 +302,7 @@ impl Display for Value {
             Value::Boolean(_) => todo!(),
             Value::Integer8(_) => todo!(),
             Value::Integer16(_) => todo!(),
-            Value::Integer32(_) => todo!(),
+            Value::Integer32(v) => write!(f, "{}", v),
             Value::Unsigned8(v) => write!(f, "{}", v),
             Value::Unsigned16(v) => write!(f, "{}", v),
             Value::Unsigned32(v) => write!(f, "{}", v),

@@ -15,7 +15,7 @@ categories = ["embedded", "network-programming"]
 [workspace.dependencies]
 # The no_std core, depended on by host crates.
 # canopen-rs = { path = "core", version = "0.6.1" }
-comfy-table = { version = "8.0.1" }
+comfy-table = { version = "8.0.1", default-features = false }
 
 # Transport-agnostic CAN frame/id abstraction (no_std).
 embedded-can = "0.4.1"
@@ -26,5 +26,11 @@ heapless = "0.9.3"
 
 tokio = { version = "1.54.1", default-features = false, features = [ "macros", "rt", "sync" ,"time" ] }
 thiserror = { version = "2.0.21" }
-anyhow = { version = "1.0.104" }
+anyhow = { version = "1.0.105" }
 tracing = { version = "0.1.44" }
+
+[workspace.lints.clippy]
+unwrap_used = "warn"
+
+[workspace.lints.rust]
+missing_docs = "warn"

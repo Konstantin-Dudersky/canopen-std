@@ -7,6 +7,9 @@ pub struct CommCyclePeriod {
 }
 
 impl CommCyclePeriod {
+    /// Index in CiA302
     pub const INDEX: u16 = 0x1006;
+
+    /// Name in CiA302
     pub const NAME: &str = "Communication cycle period";
 }

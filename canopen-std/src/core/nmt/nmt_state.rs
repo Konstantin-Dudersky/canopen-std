@@ -1,3 +1,5 @@
+use serde::{Deserialize, Serialize};
+
 use crate::Error;
 
 /// A node's NMT state.
@@ -5,7 +7,7 @@ use crate::Error;
 /// The discriminant is the value carried in a heartbeat frame (CiA 301
 /// §7.2.8.3). [`NmtState::Initialising`] is reported as `0` — the value of a
 /// boot-up message, sent once as the node leaves initialisation.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 pub enum NmtState {
     /// Initialising (boot-up); reported as `0`.
     Initialising = 0x00,

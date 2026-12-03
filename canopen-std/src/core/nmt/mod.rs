@@ -48,6 +48,7 @@ mod nmt_state;
 mod nmt_state_machine;
 
 use embedded_can::{Id, StandardId};
+use serde::{Deserialize, Serialize};
 
 pub use {nmt_state::NmtState, nmt_state_machine::NmtStateMachine};
 
@@ -58,7 +59,6 @@ use crate::{Error, types::NodeId};
 /// This is the highest-priority id on the bus; a single frame can address one
 /// node or, with target `0`, every node at once.
 pub const NMT_COMMAND_COB_ID: Id = Id::Standard(StandardId::new(0x000).unwrap());
-pub const NMT_COMMAND_COB_ID_OLD: u16 = 0x000;
 
 /// COB-ID base for the error-control (heartbeat / boot-up) channel:
 /// `0x700 + node`.
@@ -74,7 +74,7 @@ pub const fn heartbeat_cob_id(node: NodeId) -> Id {
 ///
 /// The discriminant is the command specifier carried in byte 0 of an
 /// `0x000` frame.
-#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, PartialEq, Serialize)]
 pub enum NmtCommand {
     /// Start remote node → *Operational*.
     StartRemoteNode = 0x01,

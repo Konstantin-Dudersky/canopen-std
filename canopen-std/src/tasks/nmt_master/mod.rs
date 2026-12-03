@@ -20,10 +20,11 @@ impl TaskNmtMaster {
             };
             let data = encode_command(command, node_id).to_vec();
 
-            let msg_out = MsgOut::CanFrame {
-                id: NMT_COMMAND_COB_ID,
+            let msg_out = MsgOut::FrameToBus {
+                cob_id: NMT_COMMAND_COB_ID,
                 data,
             };
+            tracing::info!("Sending NMT command: {msg_out:?}");
             self.output.send(msg_out).await.unwrap();
         }
 

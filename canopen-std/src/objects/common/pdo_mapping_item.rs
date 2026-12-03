@@ -5,14 +5,19 @@ use crate::{
     types::{AccessType, Entry, EntryRecord, Value},
 };
 
+/// Элемент маппинга PDO (TPDO или RPDO)
 #[derive(Debug)]
 pub struct PdoMappingItem {
+    /// Индекс
     pub index: u16,
+    /// Подиндекс
     pub subindex: u8,
+    /// Длина в битах
     pub length: u8,
 }
 
 impl PdoMappingItem {
+    /// Преобразовать массив элементов `PdoMappingItem` в вектор записей объектного словаря
     pub fn convert_items_to_entry_records(items: &[PdoMappingItem]) -> Vec<EntryRecord> {
         items
             .iter()
@@ -30,6 +35,7 @@ impl PdoMappingItem {
             .collect::<Vec<_>>()
     }
 
+    /// Преобразовать массив записей объектного словаря в вектор элементов `PdoMappingItem`
     pub fn convert_entries_to_items(entries: &[Entry]) -> Result<Vec<PdoMappingItem>, Error> {
         entries
             .iter()
@@ -92,11 +98,13 @@ mod tests {
     }
 
     #[test]
-    fn test_decode() {
+    fn test_decode() -> anyhow::Result<()> {
         let value = Value::Unsigned32(0x20000010);
-        let item: PdoMappingItem = value.try_into().unwrap();
+        let item: PdoMappingItem = value.try_into()?;
         assert_eq!(item.index, 0x2000);
         assert_eq!(item.subindex, 0x00);
         assert_eq!(item.length, 16);
+
+        Ok(())
     }
 }

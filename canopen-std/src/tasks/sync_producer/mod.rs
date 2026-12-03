@@ -59,8 +59,8 @@ impl TaskSyncProducer {
                 Some(count) => encode_counter(count).to_vec(),
                 None => vec![],
             };
-            let msg_out = MsgOut::CanFrame {
-                id: cob_id_sync_message,
+            let msg_out = MsgOut::FrameToBus {
+                cob_id: cob_id_sync_message,
                 data: can_frame,
             };
 

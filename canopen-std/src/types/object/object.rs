@@ -1,5 +1,3 @@
-use std::fmt::{Display, Formatter};
-
 use crate::types::{AccessType, EntryArray, Value};
 
 use super::{DataType, Entry};
@@ -287,67 +285,5 @@ impl Object {
             Object::Array { name, .. } => name,
             Object::Record { name, .. } => name,
         }
-    }
-}
-
-impl Display for Object {
-    fn fmt(&self, f: &mut Formatter<'_>) -> std::fmt::Result {
-        let index = self.index();
-        let name = self.name();
-        write!(f, "0x{:04X} - {}", index, name)?;
-
-        match self {
-            Object::Null => todo!(),
-            Object::Domain => todo!(),
-            Object::Deftype => todo!(),
-            Object::Defstruct => todo!(),
-            Object::Var {
-                index,
-                name,
-                data_type,
-                entry,
-            } => write!(
-                f,
-                "\n    {} - {} - {}",
-                entry.subindex,
-                entry.description.as_deref().unwrap_or(""),
-                entry.value
-            )?,
-            Object::Array {
-                index,
-                name,
-                entries,
-            } => {
-                let mut entries = entries.clone();
-                entries.sort_by_key(|e| e.subindex);
-                for entry in entries {
-                    write!(
-                        f,
-                        "\n    {} - {} - {}",
-                        entry.subindex,
-                        entry.description.as_deref().unwrap_or(""),
-                        entry.value
-                    )?
-                }
-            }
-            Object::Record {
-                index,
-                name,
-                entries,
-            } => {
-                let mut entries = entries.clone();
-                entries.sort_by_key(|e| e.subindex);
-                for entry in entries {
-                    write!(
-                        f,
-                        "\n    {} - {} - {}",
-                        entry.subindex,
-                        entry.description.as_deref().unwrap_or(""),
-                        entry.value
-                    )?
-                }
-            }
-        }
-        write!(f, "")
     }
 }

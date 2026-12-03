@@ -16,7 +16,7 @@ impl TaskInputSync {
         }
 
         Err(Error::TaskEnded {
-            description: "TpdoProducer/TaskInputSync",
+            description: "TpdoProducer / TaskInputSync".into(),
         })
     }
 }

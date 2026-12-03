@@ -1,5 +1,7 @@
 use crate::Error;
 
+use super::ErrorBehavior;
+
 /// Error behavior
 #[derive(Clone, Copy, Debug, Default, PartialEq)]
 pub enum ErrorBehaviorAction {
@@ -17,7 +19,9 @@ impl TryFrom<u8> for ErrorBehaviorAction {
             0x00 => Ok(Self::EnterPreOperational),
             0x01 => Ok(Self::NoChange),
             0x02 => Ok(Self::Stop),
-            _ => Err(Error::ObjectNotFound),
+            _ => Err(Error::ObjectNotFound {
+                index: ErrorBehavior::INDEX,
+            }),
         }
     }
 }

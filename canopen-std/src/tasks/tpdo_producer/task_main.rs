@@ -114,7 +114,7 @@ impl TaskMain {
                         }
                         None => data_prev.clone(),
                     };
-                    let msg_out = MsgOut::CanFrame { id, data };
+                    let msg_out = MsgOut::FrameToBus { cob_id: id, data };
                     self.output.send(msg_out).await.unwrap();
 
                     trace!("reset timers");
@@ -140,7 +140,7 @@ impl TaskMain {
                         }
                         None => data_prev.clone(),
                     };
-                    let msg_out = MsgOut::CanFrame { id, data };
+                    let msg_out = MsgOut::FrameToBus { cob_id: id, data };
                     self.output.send(msg_out).await.unwrap();
 
                     State::SyncWait {
@@ -165,7 +165,7 @@ impl TaskMain {
                         None => data_prev.clone(),
                     };
 
-                    let msg_out = MsgOut::CanFrame { id, data };
+                    let msg_out = MsgOut::FrameToBus { cob_id: id, data };
                     self.output.send(msg_out).await.unwrap();
 
                     trace!("reset timers");

@@ -81,8 +81,8 @@ async fn rpdo_consumer() {
 
     // Отправляем в CANopen полученное по шине RPDO
     tx_to_canopen
-        .send(MsgIn::CanFrame {
-            id: StandardId::new(0x217).unwrap().into(),
+        .send(MsgIn::FrameFromBus {
+            cob_id: StandardId::new(0x217).unwrap().into(),
             data: vec![0x17, 0x18],
         })
         .await

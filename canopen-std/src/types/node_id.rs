@@ -1,3 +1,5 @@
+use serde::{Deserialize, Serialize};
+
 use crate::Error;
 
 /// A CANopen node identifier.
@@ -5,7 +7,7 @@ use crate::Error;
 /// Valid *device* node ids are `1..=127`. The value `0` is reserved for
 /// broadcast in NMT and LSS; use [`NodeId::BROADCAST`] for it and
 /// [`NodeId::new`] for a checked device id.
-#[derive(Debug, Clone, Copy, PartialEq, Eq, PartialOrd, Ord, Hash)]
+#[derive(Clone, Copy, Debug, Deserialize, Eq, Hash, Ord, PartialEq, PartialOrd, Serialize)]
 pub struct NodeId(u8);
 
 impl NodeId {
@@ -27,15 +29,6 @@ impl NodeId {
     pub const fn raw(self) -> u8 {
         self.0
     }
-
-    pub fn checked_add(self, other: u8) -> Result<Self, Error> {
-        let value = self
-            .0
-            .checked_add(other)
-            .filter(|&v| (1..=127).contains(&v))
-            .ok_or(Error::InvalidNodeId)?;
-        Ok(NodeId(value))
-    }
 }
 
 #[cfg(test)]
@@ -44,9 +37,10 @@ mod tests {
     use assert_matches::assert_matches;
 
     #[test]
-    fn node_id_accepts_valid_range() {
-        assert_eq!(NodeId::new(1).unwrap().raw(), 1);
-        assert_eq!(NodeId::new(127).unwrap().raw(), 127);
+    fn node_id_accepts_valid_range() -> anyhow::Result<()> {
+        assert_eq!(NodeId::new(1)?.raw(), 1);
+        assert_eq!(NodeId::new(127)?.raw(), 127);
+        Ok(())
     }
 
     #[test]

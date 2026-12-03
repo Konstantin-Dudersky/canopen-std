@@ -40,7 +40,7 @@ async fn sync_producer() {
 
     let msg = recv_until(&mut rx_from_canopen, Duration::from_secs(1), |m| {
         let (id, data) = match m {
-            MsgOut::CanFrame { id, data, .. } => (id, data),
+            MsgOut::FrameToBus { cob_id, data, .. } => (cob_id, data),
             _ => return false,
         };
 

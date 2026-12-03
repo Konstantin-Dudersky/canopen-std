@@ -16,7 +16,7 @@ impl TaskCanframe {
         }
 
         Err(Error::TaskEnded {
-            description: "RpdoConsumer/TaskCanframe",
+            description: "RpdoConsumer/TaskCanframe".into(),
         })
     }
 }

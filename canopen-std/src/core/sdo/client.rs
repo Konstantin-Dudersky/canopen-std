@@ -27,10 +27,10 @@
 
 use super::super::object_dictionary::Address;
 use super::{
-    decode_abort, decode_data_segment, decode_download_response, decode_download_segment_response,
-    decode_upload_expedited_response, decode_upload_initiate_segmented_response,
-    encode_data_segment, encode_download_expedited, encode_download_initiate_segmented,
-    encode_upload_request, encode_upload_segment_request, SdoPayload, SEGMENT_DATA_MAX,
+    SEGMENT_DATA_MAX, SdoPayload, decode_abort, decode_data_segment, decode_download_response,
+    decode_download_segment_response, decode_upload_expedited_response,
+    decode_upload_initiate_segmented_response, encode_data_segment, encode_download_expedited,
+    encode_download_initiate_segmented, encode_upload_request, encode_upload_segment_request,
 };
 use crate::{
     types::MAX_STRING_LEN,
@@ -119,8 +119,10 @@ impl SdoClient {
 
     /// Begin reading `addr`, interpreting the result as `data_type`. Returns the
     /// first request frame to transmit.
-    pub fn read(&mut self, addr: Address, data_type: DataType) -> SdoPayload {
-        self.state = State::UploadInit { data_type };
+    pub fn read(&mut self, addr: Address, datatype: DataType) -> SdoPayload {
+        self.state = State::UploadInit {
+            data_type: datatype,
+        };
         encode_upload_request(addr)
     }
 

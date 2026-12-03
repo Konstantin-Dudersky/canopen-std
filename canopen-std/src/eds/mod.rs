@@ -46,7 +46,7 @@ use tracing::warn;
 use crate::{
     Error,
     core::object_dictionary::Address,
-    objects::ObjectDictionary as ObjectDictionaryNew,
+    objects::ObjectDictionary,
     types::{
         AccessType, ByteString, DataType, Entry, EntryArray, EntryRecord, MAX_STRING_LEN, NodeId,
         Object, ObjectArray, ObjectRecord, ObjectType, ObjectVar, Value,
@@ -228,8 +228,8 @@ impl Eds {
         object.get_entry(address.subindex)
     }
 
-    pub fn object_dictionary(&self, node_id: NodeId) -> Result<ObjectDictionaryNew, EdsError> {
-        let mut od = ObjectDictionaryNew::new(node_id);
+    pub fn object_dictionary(&self, node_id: NodeId) -> Result<ObjectDictionary, EdsError> {
+        let mut od = ObjectDictionary::new(node_id);
         for obj in &self.objects {
             od.insert_object(obj.clone());
         }

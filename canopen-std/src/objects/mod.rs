@@ -1,3 +1,5 @@
+//! Представление стандартных объектов CiA302 в структурах языка Rust
+
 #![allow(clippy::module_inception)]
 
 mod common;
@@ -45,8 +47,11 @@ mod sync_counter_overflow;
 /// 0x1029
 mod error_behavior;
 
-/// 0x1200
+/// 0x1200 .. 0x127F
 mod sdo_server;
+
+/// 0x1280 .. 0x12FF
+mod sdo_client;
 
 /// 0x1400..=0x15FF
 mod rpdo_communication;
@@ -75,7 +80,8 @@ pub use {
     producer_heartbeat_time::ProducerHeartbeatTime,
     rpdo_communication::{RpdoCommunication, RpdoTransmissionType},
     rpdo_mapping::RpdoMapping,
-    sdo_server::SdoServer,
+    sdo_client::SdoClient,
+    sdo_server::{SdoServer, SdoServerCobId},
     sync_counter_overflow::SyncCounterOverflow,
     sync_message_cob_id::SyncMessageCobId,
     tpdo_communication::{TpdoCommunication, TpdoTransmissionType},

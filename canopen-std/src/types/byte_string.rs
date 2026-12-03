@@ -17,6 +17,8 @@
 //! assert_eq!(value, Value::Unsigned32(0xDEAD_BEEF));
 //! ```
 
+use serde::{Deserialize, Serialize};
+
 use crate::Error;
 
 /// The maximum length, in bytes, of a variable-length value (`VISIBLE_STRING`,
@@ -30,7 +32,7 @@ pub const MAX_STRING_LEN: usize = 32;
 
 /// A bounded, `Copy` byte string backing the variable-length CANopen types
 /// (`VISIBLE_STRING`, `OCTET_STRING`, `DOMAIN`): up to [`MAX_STRING_LEN`] bytes.
-#[derive(Clone, Copy)]
+#[derive(Clone, Copy, Deserialize, Serialize)]
 pub struct ByteString {
     data: [u8; MAX_STRING_LEN],
     len: u8,

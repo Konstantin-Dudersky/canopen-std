@@ -79,10 +79,10 @@ const NO_MORE_SEGMENTS: u8 = 0x01; // 'c' in a data-segment frame (last segment)
 pub const SEGMENT_DATA_MAX: usize = 7;
 
 /// COB-ID base for SDO client → server (request) frames: `0x600 + node id`.
-pub const SDO_REQUEST_COB_BASE: u16 = 0x600;
+pub const COB_ID_SDO_CLIENT_TO_SERVER_BASE: u16 = 0x600;
 
 /// COB-ID base for SDO server → client (response) frames: `0x580 + node id`.
-pub const SDO_RESPONSE_COB_BASE: u16 = 0x580;
+pub const COB_ID_SDO_SERVER_TO_CLIENT_BASE: u16 = 0x580;
 
 /// SDO abort codes (CiA 301 §7.2.4.3.17). The value is the 32-bit code sent
 /// little-endian in bytes 4..8 of an abort frame.
@@ -479,15 +479,15 @@ impl<const N: usize> SegmentReader<N> {
 }
 
 pub fn default_cob_id_client_to_server(node_id: NodeId) -> Result<Id, Error> {
-    let id =
-        StandardId::new(node_id.raw() as u16 + SDO_REQUEST_COB_BASE).ok_or(Error::InvalidCobId)?;
+    let id = StandardId::new(node_id.raw() as u16 + COB_ID_SDO_CLIENT_TO_SERVER_BASE)
+        .ok_or(Error::InvalidCobId)?;
 
     Ok(id.into())
 }
 
 pub fn default_cob_id_server_to_client(node_id: NodeId) -> Result<Id, Error> {
-    let id =
-        StandardId::new(node_id.raw() as u16 + SDO_RESPONSE_COB_BASE).ok_or(Error::InvalidCobId)?;
+    let id = StandardId::new(node_id.raw() as u16 + COB_ID_SDO_SERVER_TO_CLIENT_BASE)
+        .ok_or(Error::InvalidCobId)?;
 
     Ok(id.into())
 }

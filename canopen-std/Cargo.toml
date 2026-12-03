@@ -14,6 +14,7 @@ anyhow = { workspace = true }
 bitvec = { version = "1.1.1" }
 comfy-table = { workspace = true }
 embedded-can = { workspace = true }
+serde = { version = "1.0.229", features = ["derive"] }
 thiserror = { workspace = true }
 time = { version = "0.3.55", features = ["formatting", "local-offset", "macros"] }
 tokio = { workspace = true }
@@ -22,8 +23,19 @@ tracing = { workspace = true }
 
 [dev-dependencies]
 assert_matches = "1.5"
+console-subscriber = "0.5.0"
 pretty_assertions = { version = "1.4.1" }
-tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros"] }
+tokio = { workspace = true, features = ["rt", "rt-multi-thread", "macros", "tracing"] }
 tracing-subscriber = { version = "0.3.23" }
 socketcan = { version = "4.0.0", features = ["tokio"] }
 futures-util = { version = "0.3.34" }
+
+[lints.clippy]
+todo = "warn"
+unwrap_used = "warn"
+magic_number_literals = "warn"
+approx_constant = "warn"
+large_number_literals = "warn"
+
+[lints.rust]
+missing_docs = "warn"

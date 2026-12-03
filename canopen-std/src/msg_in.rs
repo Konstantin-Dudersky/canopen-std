@@ -1,30 +1,63 @@
-use crate::core::nmt::NmtCommand;
-use crate::types::Value;
+use serde::{Deserialize, Serialize};
 
-#[derive(Debug)]
+use crate::{
+    core::nmt::NmtCommand,
+    types::{DataType, Value},
+};
+
+use super::cob_id_serde;
+
+/// Входящее сообщение для работы CANopen узла
+#[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub enum MsgIn {
-    CanFrame {
-        id: embedded_can::Id,
+    /// Входящий CAN-фрейм из шины
+    FrameFromBus {
+        /// Идентификатор
+        #[serde(with = "cob_id_serde")]
+        cob_id: embedded_can::Id,
+        /// Данные
         data: Vec<u8>,
     },
+
+    /// Команда от мастера NMT для управления состоянем узлов сети
     NmtMasterCommand {
-        target: u8,
+        /// Адрес целевого узла. Для управления всеми узлами node_id=0
+        node_id: u8,
+        /// Команда
         command: NmtCommand,
     },
-    ObjectDictdChange {
+
+    /// Изменить запись в объектном словаре
+    ObjectDictWrite {
+        /// Индекс
         index: u16,
+        /// Подиндекс
         subindex: u8,
+        /// Новое значение
         value: Value,
     },
-    SdoRead {
+
+    /// Чтение данных удалённого узла через канал SDO
+    SdoClientRead {
+        /// Адрес целевого узла
         node_id: u8,
+        /// Индекс объектного словаря
         index: u16,
+        /// Подиндекс объектного словаря
         subindex: u8,
+        /// Тип данных
+        datatype: DataType,
     },
-    SdoWrite {
+
+    /// Запись данных удалённого узла через канал SDO
+    SdoClientWrite {
+        /// Адрес целевого узла
         node_id: u8,
+        /// Индекс объектного словаря
         index: u16,
+        /// Подиндекс объектного словаря
         subindex: u8,
+        /// Значение для записи
         value: Value,
     },
 }

@@ -1,6 +1,5 @@
 use std::{collections::HashMap, sync::Arc, time::Duration};
 
-use comfy_table::{presets::UTF8_FULL, *};
 use embedded_can::Id;
 use tokio::{
     sync::{Mutex, broadcast, mpsc},
@@ -13,11 +12,12 @@ use crate::{
     Error, MsgIn, MsgOut,
     core::nmt::{NmtCommand, NmtStateMachine},
     eds::Eds,
-    objects::ObjectDictionary,
+    objects::{ObjectDictionary, SdoServer},
     tasks::{self, StartupInfo},
     types::{NodeId, Object, Value},
 };
 
+/// Узел CANopen
 pub struct CANopenNode {
     /// Канал входящих сообщений
     pub input: mpsc::Receiver<MsgIn>,
@@ -31,41 +31,30 @@ pub struct CANopenNode {
     /// Содержимое EDS-файла
     pub eds_file: &'static str,
 
+    /// Дополнительные объекты. Имеют более высокий приоритет, чем определённые в EDS файле
     pub objects: Vec<Object>,
 }
 
 impl CANopenNode {
-    pub async fn run(mut self) {
-        let node_id = NodeId::new(self.node_id).unwrap();
+    /// Запуск узла
+    pub async fn run(mut self) -> Result<(), Error> {
+        let node_id = NodeId::new(self.node_id)?;
 
         let nmt_state = NmtStateMachine::new();
         let nmt_state = Arc::new(Mutex::new(nmt_state));
 
-        let mut od = Eds::parse(self.eds_file, node_id)
-            .unwrap()
-            .object_dictionary(node_id)
-            .unwrap();
-        self.add_entries(&mut od).unwrap();
+        let mut od = Eds::parse(self.eds_file, node_id)?.object_dictionary(node_id)?;
+        self.add_entries(&mut od)?;
 
-        // Выводим содержимое объектного словаря
-        println!("The contents of the object dictionary:");
-        let mut table = Table::new();
-        table
-            .load_style(UTF8_FULL.with_rounded_corners())
-            .set_content_arrangement(ContentArrangement::Dynamic)
-            .set_header(vec!["Index /\nsubindex", "Description", "Value", "Type"]);
-        for object in od.iter() {
-            for row in object.to_table_rows() {
-                table.add_row(row);
-            }
-        }
-        println!("{table}");
+        // Вывод содержимого объектного словаря в консоль
+        od.print_table();
 
         let od = Arc::new(Mutex::new(od));
 
         let startup_info = tasks::StartupInfo::new();
 
-        let (tx_sdo_server, rx_sdo_server) = mpsc::channel::<(Id, Vec<u8>)>(100);
+        let (tx_sdo_client, rx_sdo_client) = mpsc::channel::<MsgIn>(100);
+
         let (tx_nmt_slave, rx_nmt_slave) = mpsc::channel::<Vec<u8>>(100);
         let (tx_heartbeat_consumer, rx_heartbeat_consumer) = mpsc::channel::<Id>(100);
         let (tx_heartbeat_to_nmt_slave, rx_heartbeat_to_nmt_slave) =
@@ -82,14 +71,14 @@ impl CANopenNode {
 
         let mut task_set: JoinSet<Result<(), Error>> = JoinSet::new();
 
-        let task = tasks::TaskSdoServer {
-            input: rx_sdo_server,
-            output: self.output.clone(),
-            od: od.clone(),
-            nmt_state: nmt_state.clone(),
-            startup_info: startup_info.clone(),
-        };
-        task_set.spawn(task.run());
+        let sdo_servers = spawn_sdo_server(
+            &mut task_set,
+            self.output.clone(),
+            od.clone(),
+            nmt_state.clone(),
+            startup_info.clone(),
+        )
+        .await?;
 
         let task = tasks::TaskNmtSlave {
             input_can_frame: rx_nmt_slave,
@@ -122,6 +111,14 @@ impl CANopenNode {
         };
         task_set.spawn(task.run());
 
+        let task = tasks::TaskSdoClient {
+            input: rx_sdo_client,
+            output: self.output.clone(),
+            od: od.clone(),
+            startup_info: startup_info.clone(),
+        };
+        task_set.spawn(task.run());
+
         let task = tasks::TaskSyncProducer {
             output: self.output.clone(),
             od: od.clone(),
@@ -151,8 +148,7 @@ impl CANopenNode {
             od.clone(),
             startup_info.clone(),
         )
-        .await
-        .unwrap();
+        .await?;
 
         let rpdo_consumer = spawn_rpdo_consumer(
             &mut task_set,
@@ -161,8 +157,7 @@ impl CANopenNode {
             od.clone(),
             startup_info.clone(),
         )
-        .await
-        .unwrap();
+        .await?;
 
         task_set.spawn(async move {
             sleep(Duration::from_millis(100)).await;
@@ -173,13 +168,14 @@ impl CANopenNode {
 
         let task = tasks::Input {
             input: self.input,
-            output_sdo_server: tx_sdo_server,
+            outputs_sdo_server: sdo_servers,
             output_nmt_slave: tx_nmt_slave,
             output_heartbeat_consumer: tx_heartbeat_consumer,
             output_nmt_master: tx_nmt_master,
             output_sync_consumer: tx_sync_consumer,
             output_od_change: tx_od_change,
             outputs_rpdo_consumer: rpdo_consumer,
+            output_sdo_client: tx_sdo_client,
             od: od.clone(),
         };
         task_set.spawn(task.run());
@@ -195,6 +191,8 @@ impl CANopenNode {
         }
 
         task_set.shutdown().await;
+
+        Ok(())
     }
 
     fn add_entries(&mut self, od: &mut ObjectDictionary) -> Result<(), Error> {
@@ -203,6 +201,50 @@ impl CANopenNode {
         }
         Ok(())
     }
+}
+
+async fn spawn_sdo_server(
+    task_set: &mut JoinSet<Result<(), Error>>,
+    output: mpsc::Sender<MsgOut>,
+    od: Arc<Mutex<ObjectDictionary>>,
+    nmt_state: Arc<Mutex<NmtStateMachine>>,
+    startup_info: Arc<Mutex<StartupInfo>>,
+) -> Result<HashMap<Id, mpsc::Sender<(Id, Vec<u8>)>>, Error> {
+    let mut sdo_servers_: HashMap<Id, mpsc::Sender<(Id, Vec<u8>)>> = HashMap::new();
+
+    let node_id = od.lock().await.node_id;
+
+    let sdo_servers = {
+        let od = od.lock().await;
+
+        (0..=255)
+            .into_iter()
+            .map(|sn| od.read_sdo_server(sn))
+            .collect::<Result<Vec<SdoServer>, _>>()?
+            .into_iter()
+            .filter(|ss| ss.sdo_exist)
+            .collect::<Vec<SdoServer>>()
+    };
+
+    for sdo_server in sdo_servers {
+        let id = sdo_server.cob_id_client_to_server_for_node(node_id)?;
+
+        let (tx, rx) = mpsc::channel::<(Id, Vec<u8>)>(100);
+        sdo_servers_.insert(id, tx);
+
+        let task = tasks::TaskSdoServer {
+            input: rx,
+            output: output.clone(),
+            od: od.clone(),
+            nmt_state: nmt_state.clone(),
+            startup_info: startup_info.clone(),
+            obj_sdo_server: sdo_server,
+        };
+
+        task_set.spawn(task.run());
+    }
+
+    Ok(sdo_servers_)
 }
 
 async fn spawn_tpdo_producer(
