@@ -1,15 +1,20 @@
 use super::{AccessType, Entry, Value};
 
+/// Структура, представляющая собой элемент объекте с типом `ARRAY`.
 pub struct EntryArray {
+    /// Подиндекс в объекте
     pub subindex: u8,
 
     /// Descriptive name of the sub-index
     pub description: String,
 
+    /// Data type classification (field only used for records and structures)
     pub access_type: AccessType,
 
+    /// Признак, что подиндекс используется в PDO
     pub pdo_mapping: bool,
 
+    /// Значение
     pub value: Value,
 }
 

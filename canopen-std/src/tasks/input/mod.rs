@@ -1,7 +1,7 @@
-use std::{collections::HashMap, sync::Arc};
+use std::collections::HashMap;
 
 use embedded_can::{Id, StandardId};
-use tokio::sync::{Mutex, mpsc};
+use tokio::sync::mpsc;
 
 use crate::{
     Error, MsgIn,
@@ -9,7 +9,6 @@ use crate::{
         nmt::{HEARTBEAT_COB_BASE, NMT_COMMAND_COB_ID, NmtCommand},
         sync::{self, SYNC_COB_ID},
     },
-    objects::ObjectDictionary,
     tasks::try_send_and_check::TrySendAndCheck,
     types::Value,
 };
@@ -20,13 +19,12 @@ pub struct Input {
     pub input: mpsc::Receiver<MsgIn>,
     pub outputs_sdo_server: HashMap<Id, mpsc::Sender<(Id, Vec<u8>)>>,
     pub output_nmt_slave: mpsc::Sender<Vec<u8>>,
-    pub output_heartbeat_consumer: mpsc::Sender<Id>,
+    pub output_heartbeat_consumer: mpsc::Sender<(Id, Vec<u8>)>,
     pub output_nmt_master: mpsc::Sender<(u8, NmtCommand)>,
     pub output_sync_consumer: mpsc::Sender<Option<u8>>,
     pub output_od_change: mpsc::Sender<(u16, u8, Value)>,
     pub outputs_rpdo_consumer: HashMap<Id, mpsc::Sender<Vec<u8>>>,
     pub output_sdo_client: mpsc::Sender<MsgIn>,
-    pub od: Arc<Mutex<ObjectDictionary>>,
 }
 
 impl Input {
@@ -78,7 +76,7 @@ impl Input {
                         // SDO client -> server
                         self.outputs_sdo_server
                             .get(cob_id)
-                            .unwrap()
+                            .ok_or(Error::InvalidCobId)?
                             .try_send_and_check(
                                 (*cob_id, data.clone()),
                                 &format!("{TASK_NAME}, outputs_sdo_server"),
@@ -86,7 +84,7 @@ impl Input {
                     } else if *cob_id >= cob_id_heartbeat_min && *cob_id <= cob_id_heartbeat_max {
                         // Heartbeat
                         self.output_heartbeat_consumer.try_send_and_check(
-                            *cob_id,
+                            (*cob_id, data.clone()),
                             &format!("{TASK_NAME}, output_heartbeat_consumer"),
                         )?;
                     } else if cob_id >= &cob_id_sdo_server_to_client_min

@@ -12,7 +12,10 @@ use tokio::{
 };
 use tracing::warn;
 
-use crate::{Error, MsgOut, NmtCommand, core::nmt::NmtStateMachine, types::NodeId};
+use crate::{
+    Error, MsgOut, NmtCommand, core::nmt::NmtStateMachine,
+    tasks::try_send_and_check::TrySendAndCheck, types::NodeId,
+};
 
 use {task_heartbeat_consumer::TaskHeartbeatConsumer, task_input::TaskInput, task_main::TaskMain};
 
@@ -71,10 +74,9 @@ struct SubTaskCheckStateBoot {
 impl SubTaskCheckStateBoot {
     pub async fn run(self) -> Result<(), Error> {
         loop {
+            let message = int_msg::IntMsg::PeriodicCheck;
             self.output
-                .send(int_msg::IntMsg::PeriodicCheck)
-                .await
-                .unwrap();
+                .try_send_and_check(message, "NMT slave / periodic check")?;
             sleep(self.periodic_check_interval).await;
         }
     }

@@ -56,7 +56,7 @@ impl CANopenNode {
         let (tx_sdo_client, rx_sdo_client) = mpsc::channel::<MsgIn>(100);
 
         let (tx_nmt_slave, rx_nmt_slave) = mpsc::channel::<Vec<u8>>(100);
-        let (tx_heartbeat_consumer, rx_heartbeat_consumer) = mpsc::channel::<Id>(100);
+        let (tx_heartbeat_consumer, rx_heartbeat_consumer) = mpsc::channel::<(Id, Vec<u8>)>(100);
         let (tx_heartbeat_to_nmt_slave, rx_heartbeat_to_nmt_slave) =
             mpsc::channel::<NmtCommand>(100);
         let (tx_nmt_master, rx_nmt_master) = mpsc::channel::<(u8, NmtCommand)>(100);
@@ -91,6 +91,7 @@ impl CANopenNode {
 
         let task = tasks::TaskHeartbeatConsumer {
             input: rx_heartbeat_consumer,
+            output: self.output.clone(),
             output_nmt_slave: tx_heartbeat_to_nmt_slave,
             od: od.clone(),
         };
@@ -176,7 +177,6 @@ impl CANopenNode {
             output_od_change: tx_od_change,
             outputs_rpdo_consumer: rpdo_consumer,
             output_sdo_client: tx_sdo_client,
-            od: od.clone(),
         };
         task_set.spawn(task.run());
 

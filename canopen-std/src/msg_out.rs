@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::{core::nmt::NmtState, types::Value};
+use crate::{core::nmt::NmtState, tasks::HeartbeatMonitor, types::Value};
 
 use super::cob_id_serde;
 
@@ -46,5 +46,11 @@ pub enum MsgOut {
         subindex: u8,
         /// Прочитанное значение
         value: Value,
+    },
+
+    /// Информация о состоянии узлов, полученная через Heartbeat
+    HeartbeatMonitor {
+        /// Информация о состоянии узлов, полученная через Heartbeat
+        state: HeartbeatMonitor,
     },
 }

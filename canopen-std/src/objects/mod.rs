@@ -65,6 +65,9 @@ mod tpdo_communication;
 /// 0x1A00..=0x1BFF
 mod tpdo_mapping;
 
+/// 0x2101
+mod node_id;
+
 pub use {
     comm_cycle_period::CommCyclePeriod,
     common::{PdoCommunicationCobId, PdoMappingItem},
@@ -76,6 +79,7 @@ pub use {
     manufacturer_device_name::ManufacturerDeviceName,
     manufacturer_hardware_version::ManufacturerHardwareVersion,
     manufacturer_software_version::ManufacturerSoftwareVersion,
+    node_id::NodeId,
     object_dictionary::ObjectDictionary,
     producer_heartbeat_time::ProducerHeartbeatTime,
     rpdo_communication::{RpdoCommunication, RpdoTransmissionType},

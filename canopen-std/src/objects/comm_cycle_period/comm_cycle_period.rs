@@ -3,6 +3,7 @@ use std::time::Duration;
 /// 0x1006: Communication cycle period
 #[derive(Clone, Debug, Default)]
 pub struct CommCyclePeriod {
+    /// Communication cycle period
     pub period: Duration,
 }
 

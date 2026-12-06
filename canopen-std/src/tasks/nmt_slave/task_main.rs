@@ -65,6 +65,12 @@ impl TaskMain {
                 }
                 IntMsg::HeartbeatConsumerCommand(nc) => {
                     let mut nmt_state = self.nmt_state.lock().await;
+
+                    // Если не в состоянии Operational, игнорируем команду
+                    if nmt_state.state() != NmtState::Operational {
+                        continue;
+                    }
+
                     let old_state = nmt_state.state();
                     let new_state = nmt_state.apply(nc);
                     if old_state != new_state {

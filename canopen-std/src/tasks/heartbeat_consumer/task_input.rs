@@ -3,25 +3,44 @@ use std::sync::Arc;
 use embedded_can::Id;
 use tokio::sync::{Mutex, mpsc};
 
-use crate::{Error, core::nmt::HEARTBEAT_COB_BASE, types::NodeId};
+use crate::{
+    Error, MsgOut,
+    core::nmt::{HEARTBEAT_COB_BASE, decode_heartbeat},
+    tasks::try_send_and_check::TrySendAndCheck,
+    types::NodeId,
+};
 
-use super::HeartbeatConsumerState;
+use super::HeartbeatMonitor;
+
+const TASK_NAME: &str = "Heartbeat consumer / TaskInput";
 
 pub struct TaskInput {
-    pub input: mpsc::Receiver<Id>,
-    pub heartbeat_consumer_state: Arc<Mutex<HeartbeatConsumerState>>,
+    pub input: mpsc::Receiver<(Id, Vec<u8>)>,
+    pub output: mpsc::Sender<MsgOut>,
+    pub heartbeat_monitor: Arc<Mutex<HeartbeatMonitor>>,
 }
 
 impl TaskInput {
     pub async fn run(mut self) -> Result<(), Error> {
-        while let Some(id) = self.input.recv().await {
+        while let Some((id, data)) = self.input.recv().await {
             let node_id = match id {
-                Id::Standard(id) => id.as_raw().checked_sub(HEARTBEAT_COB_BASE).unwrap() as u8,
+                Id::Standard(id) => id
+                    .as_raw()
+                    .checked_sub(HEARTBEAT_COB_BASE)
+                    .ok_or(Error::InvalidNodeId)? as u8,
                 Id::Extended(_) => continue,
             };
-            let node_id = NodeId::new(node_id).ok().unwrap();
+            let node_id = NodeId::new(node_id)?;
+            let state = decode_heartbeat(&[data[0]])?;
 
-            self.heartbeat_consumer_state.lock().await.on_frame(node_id);
+            let state = self
+                .heartbeat_monitor
+                .lock()
+                .await
+                .heartbeat_from_node(node_id, state);
+
+            let message = MsgOut::HeartbeatMonitor { state };
+            self.output.try_send_and_check(message, TASK_NAME)?;
         }
         Ok(())
     }

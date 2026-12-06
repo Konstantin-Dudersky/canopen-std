@@ -13,6 +13,14 @@ mod tasks;
 pub mod types;
 
 pub use {
-    canopen_node::CANopenNode, core::nmt::NmtCommand, core::object_dictionary::Address, core::sdo,
-    error::Error, msg_in::MsgIn, msg_out::MsgOut,
+    canopen_node::CANopenNode,
+    core::{
+        nmt::{NmtCommand, NmtState},
+        object_dictionary::Address,
+        sdo,
+    },
+    error::Error,
+    msg_in::MsgIn,
+    msg_out::MsgOut,
+    types::{Instant, NodeId, Value},
 };

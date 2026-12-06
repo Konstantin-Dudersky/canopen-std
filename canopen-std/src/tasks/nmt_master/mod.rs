@@ -3,8 +3,11 @@ use tokio::sync::mpsc;
 use crate::{
     Error, MsgOut,
     core::nmt::{NMT_COMMAND_COB_ID, NmtCommand, encode_command},
+    tasks::try_send_and_check::TrySendAndCheck,
     types::NodeId,
 };
+
+const TASK_NAME: &str = "TaskNmtMaster";
 
 pub struct TaskNmtMaster {
     pub input: mpsc::Receiver<(u8, NmtCommand)>,
@@ -16,16 +19,15 @@ impl TaskNmtMaster {
         while let Some((node_id, command)) = self.input.recv().await {
             let node_id = match node_id {
                 0 => NodeId::BROADCAST,
-                _ => NodeId::new(node_id).unwrap(),
+                _ => NodeId::new(node_id)?,
             };
             let data = encode_command(command, node_id).to_vec();
 
-            let msg_out = MsgOut::FrameToBus {
+            let message = MsgOut::FrameToBus {
                 cob_id: NMT_COMMAND_COB_ID,
                 data,
             };
-            tracing::info!("Sending NMT command: {msg_out:?}");
-            self.output.send(msg_out).await.unwrap();
+            self.output.try_send_and_check(message, TASK_NAME)?;
         }
 
         Ok(())

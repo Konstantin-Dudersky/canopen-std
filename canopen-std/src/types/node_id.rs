@@ -31,6 +31,12 @@ impl NodeId {
     }
 }
 
+impl Default for NodeId {
+    fn default() -> Self {
+        NodeId::BROADCAST
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;

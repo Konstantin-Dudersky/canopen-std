@@ -1,6 +1,6 @@
 use tokio::sync::mpsc;
 
-use crate::Error;
+use crate::{Error, tasks::try_send_and_check::TrySendAndCheck};
 
 use super::int_msg::IntMsg;
 
@@ -12,8 +12,9 @@ pub struct TaskInput {
 impl TaskInput {
     pub async fn run(mut self) -> Result<(), Error> {
         while let Some(data) = self.input.recv().await {
-            let out = IntMsg::CanFrameReceived(data);
-            self.output.send(out).await.unwrap();
+            let message = IntMsg::CanFrameReceived(data);
+            self.output
+                .try_send_and_check(message, "NMT slave / input")?;
         }
 
         Ok(())

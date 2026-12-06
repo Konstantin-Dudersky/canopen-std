@@ -2,6 +2,7 @@ use embedded_can::{Id, StandardId};
 
 use crate::types::NodeId;
 
+/// COB-ID для объектов PDO (RPDO и TPDO)
 #[derive(Clone, Debug, PartialEq)]
 pub enum PdoCommunicationCobId {
     /// COB-ID рассчитывается на основе ID узла и номера PDO (seq_number). Можно использовать на
@@ -33,7 +34,10 @@ impl PdoCommunicationCobId {
             }
         };
         let id = offset + another_node_id.raw() as u32;
-        let id = Id::Standard(StandardId::new(id as u16).unwrap());
+        let id = match StandardId::new(id as u16) {
+            Some(v) => Id::Standard(v),
+            None => panic!("Incorrent id in connect_to_rpdo_to_another_node"),
+        };
         PdoCommunicationCobId::Specific(id)
     }
 
@@ -52,38 +56,50 @@ impl PdoCommunicationCobId {
             }
         };
         let id = offset + another_node_id.raw() as u32;
-        let id = Id::Standard(StandardId::new(id as u16).unwrap());
+        let id = match StandardId::new(id as u16) {
+            Some(v) => Id::Standard(v),
+            None => panic!("Incorrent id in connect_to_tpdo_from_another_node"),
+        };
         PdoCommunicationCobId::Specific(id)
     }
 }
 
 #[cfg(test)]
 mod tests {
+    use crate::Error;
+
     use super::*;
 
     use pretty_assertions::assert_eq;
 
     #[test]
-    fn test_rpdo_to_another_node() {
-        let another_node_id = NodeId::new(0x17).unwrap();
+    fn test_rpdo_to_another_node() -> anyhow::Result<()> {
+        let another_node_id = NodeId::new(0x17)?;
         let seq_number = 1;
         let id =
             PdoCommunicationCobId::connect_to_rpdo_to_another_node(another_node_id, seq_number);
         assert_eq!(
             id,
-            PdoCommunicationCobId::Specific(Id::Standard(StandardId::new(0x317).unwrap()))
+            PdoCommunicationCobId::Specific(Id::Standard(
+                StandardId::new(0x317).ok_or(Error::InvalidCobId)?
+            ))
         );
+        Ok(())
     }
 
     #[test]
-    fn test_tpdo_from_another_node() {
-        let another_node_id = NodeId::new(0x17).unwrap();
+    fn test_tpdo_from_another_node() -> anyhow::Result<()> {
+        let another_node_id = NodeId::new(0x17)?;
         let seq_number = 1;
         let id =
             PdoCommunicationCobId::connect_to_tpdo_from_another_node(another_node_id, seq_number);
         assert_eq!(
             id,
-            PdoCommunicationCobId::Specific(Id::Standard(StandardId::new(0x297).unwrap()))
+            PdoCommunicationCobId::Specific(Id::Standard(
+                StandardId::new(0x297).ok_or(Error::InvalidCobId)?
+            ))
         );
+
+        Ok(())
     }
 }

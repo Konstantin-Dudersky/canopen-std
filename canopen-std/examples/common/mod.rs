@@ -49,6 +49,7 @@ pub async fn send_can_frames(mut rx: mpsc::Receiver<MsgOut>) -> Result<(), canop
                 subindex: _,
                 value: _,
             } => {}
+            MsgOut::HeartbeatMonitor { state: _ } => {}
         }
     }
 
