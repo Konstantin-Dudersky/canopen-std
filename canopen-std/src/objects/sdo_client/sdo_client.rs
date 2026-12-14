@@ -1,6 +1,5 @@
+use canopen_std_types::NodeId;
 use embedded_can::{Id, StandardId};
-
-use crate::types::NodeId;
 
 /// 0x1280 .. 0x12FF: SDO client parameter
 pub struct SdoClient {

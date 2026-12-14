@@ -166,6 +166,7 @@ impl TaskMain {
                     };
 
                     let msg_out = MsgOut::FrameToBus { cob_id: id, data };
+                    tracing::info!("TPDO send: {msg_out:?}");
                     self.output.send(msg_out).await.unwrap();
 
                     trace!("reset timers");

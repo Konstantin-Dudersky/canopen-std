@@ -11,15 +11,15 @@ categories.workspace = true
 
 [dependencies]
 anyhow = { workspace = true }
-bitvec = { version = "1.1.1" }
+bitvec = { workspace = true }
 comfy-table = { workspace = true }
 embedded-can = { workspace = true }
-serde = { version = "1.0.229", features = ["derive"] }
+serde = { workspace = true }
 thiserror = { workspace = true }
 time = { version = "0.3.55", features = ["formatting", "local-offset", "macros"] }
 tokio = { workspace = true }
 tracing = { workspace = true }
-
+canopen-std-types = { path = "../canopen-std-types" }
 
 [dev-dependencies]
 assert_matches = "1.5"

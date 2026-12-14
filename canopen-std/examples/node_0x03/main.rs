@@ -1,6 +1,6 @@
 use std::time::Duration;
 
-use canopen_std::{types::Value, *};
+use canopen_std::*;
 use tokio::{sync::mpsc, task::JoinSet, time::sleep};
 use tracing::warn;
 

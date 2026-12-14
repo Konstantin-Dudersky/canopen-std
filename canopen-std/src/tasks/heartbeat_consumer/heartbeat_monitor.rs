@@ -1,11 +1,9 @@
 use std::collections::HashMap;
 
+use canopen_std_types::{Instant, NodeId};
 use serde::{Deserialize, Serialize};
 
-use crate::{
-    core::nmt::NmtState,
-    types::{Instant, NodeId},
-};
+use crate::core::nmt::NmtState;
 
 #[derive(Clone, Debug, Deserialize, PartialEq, Serialize)]
 pub struct HeartbeatMonitor(HashMap<NodeId, (Instant, NmtState)>);

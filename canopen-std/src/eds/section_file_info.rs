@@ -1,6 +1,7 @@
+use canopen_std_types::Error;
 use time::{OffsetDateTime, macros::format_description};
 
-use crate::{Error, objects::ObjectDictionary};
+use crate::objects::ObjectDictionary;
 
 #[derive(Clone, Debug, Default)]
 pub struct FileInfo {

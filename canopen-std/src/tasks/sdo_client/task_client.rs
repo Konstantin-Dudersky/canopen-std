@@ -1,5 +1,6 @@
 use std::collections::VecDeque;
 
+use canopen_std_types::{DataType, NodeId, Value};
 use embedded_can::{Id, StandardId};
 use tokio::sync::mpsc;
 use tracing::warn;
@@ -9,7 +10,6 @@ use crate::{
     core::sdo::SdoClient,
     sdo::{COB_ID_SDO_CLIENT_TO_SERVER_BASE, COB_ID_SDO_SERVER_TO_CLIENT_BASE, client::SdoEvent},
     tasks::try_send_and_check::TrySendAndCheck,
-    types::{DataType, NodeId, Value},
 };
 
 use super::IntMsg;

@@ -1,4 +1,4 @@
-use crate::types::{AccessType, EntryRecord, Object, ObjectRecord, Value};
+use canopen_std_types::{AccessType, EntryRecord, Object, ObjectRecord, Value};
 
 use super::SdoClient;
 

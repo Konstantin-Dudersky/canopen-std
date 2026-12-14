@@ -1,7 +1,4 @@
-use crate::{
-    Error,
-    types::{AccessType, Object, ObjectVar},
-};
+use canopen_std_types::{AccessType, Error, Object, ObjectVar};
 
 use super::{
     super::common::{decode_cob_id, encode_cob_id},

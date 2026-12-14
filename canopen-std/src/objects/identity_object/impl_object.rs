@@ -1,7 +1,4 @@
-use crate::{
-    Error,
-    types::{AccessType, EntryRecord, Object, ObjectRecord, Value},
-};
+use canopen_std_types::{AccessType, EntryRecord, Error, Object, ObjectRecord, Value};
 
 use super::IdentityObject;
 

@@ -1,9 +1,6 @@
 use std::time::Duration;
 
-use crate::{
-    Error,
-    types::{AccessType, Object, ObjectVar, Value},
-};
+use canopen_std_types::{AccessType, Error, Object, ObjectVar, Value};
 
 use super::ProducerHeartbeatTime;
 
@@ -43,10 +40,9 @@ impl TryFrom<&Object> for ProducerHeartbeatTime {
 mod tests {
     use std::time::Duration;
 
-    use crate::types::{DataType, Entry};
-
     use super::*;
 
+    use canopen_std_types::{DataType, Entry};
     use pretty_assertions::assert_eq;
 
     #[test]

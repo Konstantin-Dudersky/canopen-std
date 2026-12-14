@@ -1,4 +1,4 @@
-use crate::types::Value;
+use crate::Value;
 
 #[allow(missing_docs)]
 #[derive(Debug, thiserror::Error)]
@@ -6,7 +6,7 @@ pub enum Error {
     // #[error("Convert output can frame failed")]
     // ConvertOutputCanFrame(crate::core::node::TxFrame),
     #[error("Error opening EDS file: {0}")]
-    Edserror(#[from] crate::eds::EdsError),
+    Edserror(#[from] crate::EdsError),
 
     // #[error("Error from canopen_rs: {0}")]
     // CanopenRs(#[from] canopen_rs::Error),

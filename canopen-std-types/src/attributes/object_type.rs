@@ -1,4 +1,4 @@
-use crate::eds::EdsError;
+use crate::EdsError;
 
 /// Тип объекта
 #[derive(Debug, Clone, Copy, PartialEq)]

@@ -1,7 +1,4 @@
-use crate::{
-    Error,
-    types::{AccessType, Object, ObjectVar, Value},
-};
+use canopen_std_types::{AccessType, Error, Object, ObjectVar, Value};
 
 use super::NodeId;
 
@@ -30,7 +27,7 @@ impl TryFrom<&Object> for NodeId {
         })?;
 
         let time = entry.value.get_unsigned8()?;
-        let node_id = crate::NodeId::new(time)?;
+        let node_id = canopen_std_types::NodeId::new(time)?;
         Ok(NodeId { node_id })
     }
 }

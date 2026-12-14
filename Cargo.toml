@@ -1,6 +1,6 @@
 [workspace]
 resolver = "2"
-members = ["canopen-std"]
+members = ["canopen-std", "canopen-std-types"]
 
 [workspace.package]
 version = "0.6.1"
@@ -20,13 +20,12 @@ comfy-table = { version = "8.0.1", default-features = false }
 # Transport-agnostic CAN frame/id abstraction (no_std).
 embedded-can = "0.4.1"
 
-# # Bounded, allocation-free collections for the no_std object dictionary.
-# # DEPRECATED
-# heapless = "0.9.3"
-
-tokio = { version = "1.54.1", default-features = false, features = [ "macros", "rt", "sync" ,"time" ] }
-thiserror = { version = "2.0.21" }
 anyhow = { version = "1.0.105" }
+assert_matches = { version = "1.5" }
+bitvec = { version = "1.1.1" }
+tokio = { version = "1.54.2", default-features = false, features = [ "macros", "rt", "sync", "time" ] }
+thiserror = { version = "2.0.21" }
+serde = { version = "1.0.230", features = [ "derive" ] }
 tracing = { version = "0.1.44" }
 
 [workspace.lints.clippy]

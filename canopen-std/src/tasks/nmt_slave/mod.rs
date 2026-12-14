@@ -5,6 +5,7 @@ mod task_main;
 
 use std::{sync::Arc, time::Duration};
 
+use canopen_std_types::NodeId;
 use tokio::{
     sync::{Mutex, mpsc},
     task::JoinSet,
@@ -14,7 +15,7 @@ use tracing::warn;
 
 use crate::{
     Error, MsgOut, NmtCommand, core::nmt::NmtStateMachine,
-    tasks::try_send_and_check::TrySendAndCheck, types::NodeId,
+    tasks::try_send_and_check::TrySendAndCheck,
 };
 
 use {task_heartbeat_consumer::TaskHeartbeatConsumer, task_input::TaskInput, task_main::TaskMain};

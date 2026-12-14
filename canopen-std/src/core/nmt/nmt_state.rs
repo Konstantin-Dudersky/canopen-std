@@ -1,6 +1,5 @@
+use canopen_std_types::Error;
 use serde::{Deserialize, Serialize};
-
-use crate::Error;
 
 /// A node's NMT state.
 ///

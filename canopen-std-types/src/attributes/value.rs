@@ -236,6 +236,21 @@ impl Value {
         }
     }
 
+    /// Достать данные из `Value::Real32`, или вернуть ошибку
+    #[track_caller]
+    pub fn get_real32(&self) -> Result<f32, Error> {
+        match self {
+            Value::Real32(v) => Ok(*v),
+            _ => {
+                let loc = std::panic::Location::caller();
+                Err(Error::TypeMismatch2 {
+                    value: *self,
+                    location: loc.to_string(),
+                })
+            }
+        }
+    }
+
     /// Достать данные из `Value::Unsigned8`, или вернуть ошибку
     #[track_caller]
     pub fn get_unsigned8(&self) -> Result<u8, Error> {
@@ -281,6 +296,7 @@ impl Value {
         }
     }
 
+    /// Достать данные из `Value::VisibleString`, или вернуть ошибку
     #[track_caller]
     pub fn get_visible_string(&self) -> Result<ByteString, Error> {
         match self {

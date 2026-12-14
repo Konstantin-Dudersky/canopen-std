@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use canopen_std_types::NodeId;
 use embedded_can::Id;
 use tokio::sync::{Mutex, mpsc};
 
@@ -7,7 +8,6 @@ use crate::{
     Error, MsgOut,
     core::nmt::{HEARTBEAT_COB_BASE, decode_heartbeat},
     tasks::try_send_and_check::TrySendAndCheck,
-    types::NodeId,
 };
 
 use super::HeartbeatMonitor;

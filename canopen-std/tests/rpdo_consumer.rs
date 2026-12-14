@@ -4,10 +4,7 @@ mod common;
 
 use std::time::Duration;
 
-use canopen_std::{
-    CANopenNode, MsgIn, MsgOut, objects,
-    types::{AccessType, EntryRecord, ObjectRecord, Value},
-};
+use canopen_std::*;
 use common::{init_logging, recv_until};
 use embedded_can::StandardId;
 use tokio::sync::mpsc;

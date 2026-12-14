@@ -1,6 +1,7 @@
+use canopen_std_types::Value;
 use serde::{Deserialize, Serialize};
 
-use crate::{core::nmt::NmtState, tasks::HeartbeatMonitor, types::Value};
+use crate::{core::nmt::NmtState, tasks::HeartbeatMonitor};
 
 use super::cob_id_serde;
 

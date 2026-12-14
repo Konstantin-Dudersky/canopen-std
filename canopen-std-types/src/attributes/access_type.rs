@@ -1,4 +1,4 @@
-use crate::eds::EdsError;
+use crate::EdsError;
 
 /// Access rights for an object dictionary entry.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]

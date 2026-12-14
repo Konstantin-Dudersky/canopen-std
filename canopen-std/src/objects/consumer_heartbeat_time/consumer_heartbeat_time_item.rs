@@ -1,11 +1,7 @@
 use std::time::Duration;
 
 use bitvec::{field::BitField, order::Lsb0, view::BitView};
-
-use crate::{
-    Error,
-    types::{NodeId, Value},
-};
+use canopen_std_types::{Error, NodeId, Value};
 
 #[derive(Debug)]
 pub struct ConsumerHeartbeatTimeItem {

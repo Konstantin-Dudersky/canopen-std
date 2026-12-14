@@ -26,12 +26,8 @@
 //! assert!(od.write(Address::new(0x1000, 0), Value::Unsigned32(1)).is_err()); // read-only
 //! ```
 
+use canopen_std_types::{Entry, Error, NodeId, Object, Value};
 use comfy_table::{ContentArrangement, Table, presets::UTF8_FULL};
-
-use crate::{
-    Error,
-    types::{Entry, NodeId, Object, Value},
-};
 
 /// An object dictionary holding up to `N` entries, addressed by
 /// `(index, subindex)`.
@@ -165,7 +161,7 @@ impl ObjectDictionary {
 
 #[cfg(test)]
 mod tests {
-    use crate::types::{AccessType, ObjectVar};
+    use canopen_std_types::{AccessType, Error, ObjectVar, Value};
 
     use super::*;
 

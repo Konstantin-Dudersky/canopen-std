@@ -1,9 +1,6 @@
 use std::time::Duration;
 
-use canopen_std::{
-    types::{NodeId, Value},
-    *,
-};
+use canopen_std::*;
 use tokio::{sync::mpsc, task::JoinSet, time::sleep};
 use tracing::warn;
 use tracing_subscriber::{EnvFilter, Layer, layer::SubscriberExt, util::SubscriberInitExt};

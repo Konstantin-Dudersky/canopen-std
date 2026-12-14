@@ -3,6 +3,7 @@ mod task_timeout;
 
 use std::{collections::HashMap, sync::Arc, time::Duration};
 
+use canopen_std_types::{DataType, NodeId, Value};
 use embedded_can::Id;
 use tokio::{
     sync::{Mutex, mpsc},
@@ -14,7 +15,6 @@ use crate::{
     objects::ObjectDictionary,
     sdo::COB_ID_SDO_SERVER_TO_CLIENT_BASE,
     tasks::{StartupInfo, try_send_and_check::TrySendAndCheck},
-    types::{DataType, NodeId, Value},
 };
 
 const TIMEOUT: Duration = Duration::from_millis(500);

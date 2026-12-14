@@ -1,4 +1,4 @@
-use crate::types::Value;
+use canopen_std_types::Value;
 
 /// transmission type
 #[derive(Clone, Copy, Debug)]

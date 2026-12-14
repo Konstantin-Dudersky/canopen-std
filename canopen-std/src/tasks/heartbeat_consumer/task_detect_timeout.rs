@@ -1,5 +1,6 @@
 use std::{sync::Arc, time::Duration};
 
+use canopen_std_types::Instant;
 use tokio::{
     sync::{Mutex, mpsc},
     time::sleep,
@@ -10,7 +11,6 @@ use crate::{
     core::nmt::NmtCommand,
     objects::{self, ErrorBehaviorAction},
     tasks::try_send_and_check::TrySendAndCheck,
-    types::Instant,
 };
 
 use super::HeartbeatMonitor;

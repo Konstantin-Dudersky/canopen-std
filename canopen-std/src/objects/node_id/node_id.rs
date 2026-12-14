@@ -4,7 +4,7 @@ use serde::{Deserialize, Serialize};
 #[derive(Clone, Copy, Debug, Default, Deserialize, PartialEq, Serialize)]
 pub struct NodeId {
     /// Адрес узла
-    pub node_id: crate::NodeId,
+    pub node_id: canopen_std_types::NodeId,
 }
 
 impl NodeId {

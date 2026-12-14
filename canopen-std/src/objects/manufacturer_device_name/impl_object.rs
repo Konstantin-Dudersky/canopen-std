@@ -1,7 +1,4 @@
-use crate::{
-    Error,
-    types::{AccessType, ByteString, Object, ObjectVar, Value},
-};
+use canopen_std_types::{AccessType, ByteString, Error, Object, ObjectVar, Value};
 
 use super::ManufacturerDeviceName;
 

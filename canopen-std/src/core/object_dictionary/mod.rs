@@ -29,13 +29,9 @@
 // mod access_type;
 mod address;
 pub use address::Address;
+use canopen_std_types::{AccessType, Error, NodeId, Value};
 
 use std::collections::HashMap;
-
-use crate::{
-    Error,
-    types::{AccessType, NodeId, Value},
-};
 
 /// A single object dictionary entry: a typed value and its access rights.
 #[derive(Debug, Clone, Copy, PartialEq)]

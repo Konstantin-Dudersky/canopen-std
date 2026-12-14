@@ -1,9 +1,5 @@
 use bitvec::{order::Lsb0, view::BitView};
-
-use crate::{
-    Error,
-    types::{AccessType, Object, ObjectVar, Value},
-};
+use canopen_std_types::{AccessType, Error, Object, ObjectVar, Value};
 
 use super::ErrorRegister;
 

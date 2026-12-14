@@ -1,4 +1,4 @@
-use crate::types::{AccessType, EntryArray, Value};
+use crate::{AccessType, EntryArray, Value};
 
 use super::{DataType, Entry};
 

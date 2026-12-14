@@ -1,5 +1,6 @@
 use std::{collections::HashMap, sync::Arc, time::Duration};
 
+use canopen_std_types::{Error, NodeId, Object, Value};
 use embedded_can::Id;
 use tokio::{
     sync::{Mutex, broadcast, mpsc},
@@ -9,13 +10,14 @@ use tokio::{
 use tracing::error;
 
 use crate::{
-    Error, MsgIn, MsgOut,
+    MsgIn, MsgOut,
     core::nmt::{NmtCommand, NmtStateMachine},
     eds::Eds,
     objects::{ObjectDictionary, SdoServer},
     tasks::{self, StartupInfo},
-    types::{NodeId, Object, Value},
 };
+
+const BUFFER_SIZE: usize = 200;
 
 /// Узел CANopen
 pub struct CANopenNode {
@@ -53,21 +55,22 @@ impl CANopenNode {
 
         let startup_info = tasks::StartupInfo::new();
 
-        let (tx_sdo_client, rx_sdo_client) = mpsc::channel::<MsgIn>(100);
+        let (tx_sdo_client, rx_sdo_client) = mpsc::channel::<MsgIn>(BUFFER_SIZE);
 
-        let (tx_nmt_slave, rx_nmt_slave) = mpsc::channel::<Vec<u8>>(100);
-        let (tx_heartbeat_consumer, rx_heartbeat_consumer) = mpsc::channel::<(Id, Vec<u8>)>(100);
+        let (tx_nmt_slave, rx_nmt_slave) = mpsc::channel::<Vec<u8>>(BUFFER_SIZE);
+        let (tx_heartbeat_consumer, rx_heartbeat_consumer) =
+            mpsc::channel::<(Id, Vec<u8>)>(BUFFER_SIZE);
         let (tx_heartbeat_to_nmt_slave, rx_heartbeat_to_nmt_slave) =
-            mpsc::channel::<NmtCommand>(100);
-        let (tx_nmt_master, rx_nmt_master) = mpsc::channel::<(u8, NmtCommand)>(100);
+            mpsc::channel::<NmtCommand>(BUFFER_SIZE);
+        let (tx_nmt_master, rx_nmt_master) = mpsc::channel::<(u8, NmtCommand)>(BUFFER_SIZE);
 
-        let (tx_sync_consumer, rx_sync_consumer) = mpsc::channel::<Option<u8>>(100);
+        let (tx_sync_consumer, rx_sync_consumer) = mpsc::channel::<Option<u8>>(BUFFER_SIZE);
 
-        let (tx_sync_broadcast, rx_sync_broadcast) = broadcast::channel::<Option<u8>>(100);
+        let (tx_sync_broadcast, rx_sync_broadcast) = broadcast::channel::<Option<u8>>(BUFFER_SIZE);
 
-        let (tx_od_change, rx_od_change) = mpsc::channel::<(u16, u8, Value)>(100);
+        let (tx_od_change, rx_od_change) = mpsc::channel::<(u16, u8, Value)>(BUFFER_SIZE);
 
-        let (tx_od_changed, rx_od_changed) = broadcast::channel::<()>(100);
+        let (tx_od_changed, rx_od_changed) = broadcast::channel::<()>(BUFFER_SIZE);
 
         let mut task_set: JoinSet<Result<(), Error>> = JoinSet::new();
 

@@ -24,7 +24,9 @@
 
 use std::collections::BTreeMap;
 
-use crate::{Error, objects::ObjectDictionary};
+use canopen_std_types::Error;
+
+use crate::objects::ObjectDictionary;
 
 use super::EdsFileSection;
 

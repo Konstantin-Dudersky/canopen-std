@@ -1,11 +1,12 @@
 use std::{collections::HashMap, sync::Arc, time::Duration};
 
+use canopen_std_types::NodeId;
 use tokio::{
     sync::{Mutex, mpsc},
     time::sleep,
 };
 
-use crate::{Error, tasks::try_send_and_check::TrySendAndCheck, types::NodeId};
+use crate::{Error, tasks::try_send_and_check::TrySendAndCheck};
 
 use super::IntMsg;
 

@@ -1,5 +1,6 @@
 use std::collections::HashMap;
 
+use canopen_std_types::Value;
 use embedded_can::{Id, StandardId};
 use tokio::sync::mpsc;
 
@@ -10,7 +11,6 @@ use crate::{
         sync::{self, SYNC_COB_ID},
     },
     tasks::try_send_and_check::TrySendAndCheck,
-    types::Value,
 };
 
 pub const TASK_NAME: &str = "Input";

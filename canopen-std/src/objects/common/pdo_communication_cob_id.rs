@@ -1,6 +1,5 @@
+use canopen_std_types::NodeId;
 use embedded_can::{Id, StandardId};
-
-use crate::types::NodeId;
 
 /// COB-ID для объектов PDO (RPDO и TPDO)
 #[derive(Clone, Debug, PartialEq)]
@@ -66,10 +65,10 @@ impl PdoCommunicationCobId {
 
 #[cfg(test)]
 mod tests {
-    use crate::Error;
 
     use super::*;
 
+    use canopen_std_types::Error;
     use pretty_assertions::assert_eq;
 
     #[test]

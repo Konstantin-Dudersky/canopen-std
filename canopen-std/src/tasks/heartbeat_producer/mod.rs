@@ -5,8 +5,8 @@ use crate::{
     core::nmt::{NmtStateMachine, encode_heartbeat, heartbeat_cob_id},
     objects::ObjectDictionary,
     tasks::try_send_and_check::TrySendAndCheck,
-    types::NodeId,
 };
+use canopen_std_types::NodeId;
 use tokio::{
     sync::{Mutex, mpsc},
     time::sleep,

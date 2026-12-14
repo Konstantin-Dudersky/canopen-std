@@ -20,7 +20,7 @@
 //! assert_eq!(crc16(b"123456789"), 0x31C3);
 //! ```
 
-use crate::Error;
+use canopen_std_types::Error;
 
 use super::super::object_dictionary::Address;
 use super::SdoPayload;

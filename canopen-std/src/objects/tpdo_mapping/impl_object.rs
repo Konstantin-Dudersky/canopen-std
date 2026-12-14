@@ -1,5 +1,4 @@
-use crate::Error;
-use crate::types::{EntryRecord, Object, ObjectRecord};
+use canopen_std_types::{EntryRecord, Error, Object, ObjectRecord};
 
 use super::super::PdoMappingItem;
 use super::TpdoMapping;

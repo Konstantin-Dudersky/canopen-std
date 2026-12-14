@@ -1,9 +1,6 @@
 use std::time::Duration;
 
-use crate::{
-    Error,
-    types::{AccessType, Object, ObjectVar, Value},
-};
+use canopen_std_types::{AccessType, Error, Object, ObjectVar, Value};
 
 use super::HighResolutionTimeStamp;
 

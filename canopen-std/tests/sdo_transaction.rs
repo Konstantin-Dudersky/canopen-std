@@ -12,7 +12,7 @@ use canopen_std::{
     },
 };
 
-use canopen_std::types::{AccessType, ByteString, DataType, NodeId, ObjectVar, Value};
+use canopen_std::*;
 
 const NODE: u8 = 0x10;
 

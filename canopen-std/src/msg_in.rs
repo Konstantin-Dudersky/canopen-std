@@ -1,9 +1,8 @@
 use serde::{Deserialize, Serialize};
 
-use crate::{
-    core::nmt::NmtCommand,
-    types::{DataType, Value},
-};
+use canopen_std_types::{DataType, Value};
+
+use crate::core::nmt::NmtCommand;
 
 use super::cob_id_serde;
 

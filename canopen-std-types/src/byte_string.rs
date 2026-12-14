@@ -118,7 +118,7 @@ impl core::fmt::Debug for ByteString {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use crate::types::{DataType, Value};
+    use crate::{DataType, Value};
 
     #[test]
     fn sizes_match_spec() {

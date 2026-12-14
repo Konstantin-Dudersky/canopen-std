@@ -1,9 +1,6 @@
 use std::time::Duration;
 
-use crate::{
-    Error,
-    types::{AccessType, EntryRecord, Object, ObjectRecord, Value},
-};
+use canopen_std_types::{AccessType, EntryRecord, Error, Object, ObjectRecord, Value};
 
 use super::super::{
     PdoCommunicationCobId,

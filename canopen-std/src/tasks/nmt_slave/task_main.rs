@@ -1,5 +1,6 @@
 use std::sync::Arc;
 
+use canopen_std_types::NodeId;
 use tokio::sync::{Mutex, mpsc};
 use tracing::info;
 
@@ -7,7 +8,6 @@ use crate::{
     Error, MsgOut,
     core::nmt::{BOOTUP_FRAME, NmtState, NmtStateMachine, decode_command, heartbeat_cob_id},
     tasks::try_send_and_check::TrySendAndCheck,
-    types::NodeId,
 };
 
 use super::int_msg::IntMsg;

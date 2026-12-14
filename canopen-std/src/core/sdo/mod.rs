@@ -35,12 +35,8 @@
 //! assert_eq!(frame, [0x23, 0x00, 0x20, 0x00, 0x78, 0x56, 0x34, 0x12]);
 //! ```
 
+use canopen_std_types::{DataType, Error, NodeId, Value};
 use embedded_can::{Id, StandardId};
-
-use crate::{
-    Error,
-    types::{DataType, NodeId, Value},
-};
 
 use super::object_dictionary::Address;
 

@@ -1,10 +1,10 @@
+use canopen_std_types::NodeId;
 use tokio::sync::mpsc;
 
 use crate::{
     Error, MsgOut,
     core::nmt::{NMT_COMMAND_COB_ID, NmtCommand, encode_command},
     tasks::try_send_and_check::TrySendAndCheck,
-    types::NodeId,
 };
 
 const TASK_NAME: &str = "TaskNmtMaster";

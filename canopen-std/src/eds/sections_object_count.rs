@@ -1,4 +1,4 @@
-use crate::types::Object;
+use canopen_std_types::Object;
 
 pub struct ObjectCount {}
 

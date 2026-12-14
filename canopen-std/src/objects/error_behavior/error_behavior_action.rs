@@ -1,4 +1,4 @@
-use crate::Error;
+use canopen_std_types::Error;
 
 use super::ErrorBehavior;
 

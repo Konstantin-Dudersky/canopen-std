@@ -11,8 +11,7 @@
 //! The default COB-ID is `0x080` ([`SYNC_COB_ID`]), configurable via object
 //! `0x1005`.
 
-use crate::Error;
-
+use canopen_std_types::Error;
 use embedded_can::{Id, StandardId};
 
 /// The default SYNC COB-ID (`0x080`), configurable via object `0x1005`.

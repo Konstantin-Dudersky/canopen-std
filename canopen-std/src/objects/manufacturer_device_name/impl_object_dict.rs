@@ -1,4 +1,5 @@
-use crate::Error;
+use canopen_std_types::Error;
+
 use crate::objects::ObjectDictionary;
 
 use super::ManufacturerDeviceName;

@@ -1,6 +1,6 @@
 use serde::{Deserialize, Serialize};
 
-use crate::eds::EdsError;
+use crate::EdsError;
 
 /// A CANopen basic data type.
 ///

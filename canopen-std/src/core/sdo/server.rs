@@ -16,11 +16,8 @@ use super::{
     encode_download_response, encode_download_segment_response, encode_upload_expedited_response,
     encode_upload_initiate_segmented_response,
 };
-use crate::{
-    Error,
-    objects::ObjectDictionary,
-    types::{DataType, MAX_STRING_LEN, Value},
-};
+use crate::objects::ObjectDictionary;
+use canopen_std_types::{DataType, Error, MAX_STRING_LEN, Value};
 use embedded_can::Id;
 
 /// An in-progress segmented transfer held between frames.
@@ -332,9 +329,8 @@ fn abort(addr: Address, code: SdoAbortCode) -> Option<SdoPayload> {
 #[cfg(test)]
 mod tests {
 
+    use canopen_std_types::{AccessType, NodeId, ObjectVar};
     use embedded_can::StandardId;
-
-    use crate::types::{AccessType, NodeId, ObjectVar};
 
     use super::*;
     fn server() -> SdoServer {

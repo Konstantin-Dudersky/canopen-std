@@ -1,9 +1,8 @@
 use std::time::Duration;
 
+use canopen_std_types::{Error, NodeId};
 use embedded_can::{Id, StandardId};
 use tracing::error;
-
-use crate::{Error, types::NodeId};
 
 use super::{super::PdoCommunicationCobId, RpdoTransmissionType};
 

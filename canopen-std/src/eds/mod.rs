@@ -24,7 +24,6 @@
 //!   `$NODEID` substitution used for COB-IDs (e.g. `$NODEID+0x200`), resolved
 //!   against the file's `[DeviceComissioning] NodeID` when present.
 
-mod eds_error;
 mod section_comments;
 mod section_device_info;
 mod section_dummy_usage;
@@ -32,26 +31,21 @@ mod section_file_info;
 mod sections_object_count;
 
 pub use {
-    eds_error::EdsError, section_comments::Comments, section_device_info::DeviceInfo,
-    section_dummy_usage::DummyUsage, section_file_info::FileInfo,
-    sections_object_count::ObjectCount as ObjectsCount,
+    section_comments::Comments, section_device_info::DeviceInfo, section_dummy_usage::DummyUsage,
+    section_file_info::FileInfo, sections_object_count::ObjectCount as ObjectsCount,
 };
 
 type EdsFileSection = BTreeMap<String, String>;
 
 use std::{collections::BTreeMap, fs, path::Path};
 
+use canopen_std_types::{
+    AccessType, ByteString, DataType, EdsError, Entry, EntryArray, EntryRecord, Error,
+    MAX_STRING_LEN, NodeId, Object, ObjectArray, ObjectRecord, ObjectType, ObjectVar, Value,
+};
 use tracing::warn;
 
-use crate::{
-    Error,
-    core::object_dictionary::Address,
-    objects::ObjectDictionary,
-    types::{
-        AccessType, ByteString, DataType, Entry, EntryArray, EntryRecord, MAX_STRING_LEN, NodeId,
-        Object, ObjectArray, ObjectRecord, ObjectType, ObjectVar, Value,
-    },
-};
+use crate::{core::object_dictionary::Address, objects::ObjectDictionary};
 
 /// A parsed Electronic Data Sheet (or Device Configuration File).
 #[derive(Debug, Clone)]

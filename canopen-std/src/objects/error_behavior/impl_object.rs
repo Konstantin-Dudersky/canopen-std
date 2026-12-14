@@ -1,7 +1,4 @@
-use crate::{
-    Error,
-    types::{AccessType, EntryArray, Object, ObjectArray, Value},
-};
+use canopen_std_types::{AccessType, EntryArray, Error, Object, ObjectArray, Value};
 
 use super::{ErrorBehavior, ErrorBehaviorAction};
 

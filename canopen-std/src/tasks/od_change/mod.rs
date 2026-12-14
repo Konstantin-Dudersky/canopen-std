@@ -1,8 +1,9 @@
 use std::sync::Arc;
 
+use canopen_std_types::Value;
 use tokio::sync::{Mutex, broadcast, mpsc};
 
-use crate::{Error, objects::ObjectDictionary, types::Value};
+use crate::{Error, objects::ObjectDictionary};
 
 pub const TASK_NAME: &str = "TaskOdChange";
 

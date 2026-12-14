@@ -1,6 +1,5 @@
+use canopen_std_types::{Error, NodeId};
 use embedded_can::{Id, StandardId};
-
-use crate::{Error, types::NodeId};
 
 use super::SdoServerCobId;
 

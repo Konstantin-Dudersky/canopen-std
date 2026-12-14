@@ -1,9 +1,6 @@
 use std::time::Duration;
 
-use canopen_std::{
-    types::{AccessType, EntryArray, ObjectArray, Value},
-    *,
-};
+use canopen_std::*;
 use embedded_can::{Id, StandardId};
 use tokio::sync::mpsc;
 

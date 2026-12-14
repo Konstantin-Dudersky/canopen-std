@@ -1,9 +1,9 @@
 use bitvec::{order::Msb0, view::BitView};
+use canopen_std_types::Value;
 
 use crate::{
     Error,
     objects::{ObjectDictionary, RpdoMapping},
-    types::Value,
 };
 
 /// Расшифровываем данные RPDO
@@ -42,13 +42,10 @@ pub(crate) fn decode_rpdo(
 
 #[cfg(test)]
 mod tests {
-
+    use canopen_std_types::{AccessType, EntryRecord, NodeId, Object, ObjectRecord, Value};
     use pretty_assertions::assert_eq;
 
-    use crate::{
-        objects,
-        types::{AccessType, EntryRecord, NodeId, Object, ObjectRecord},
-    };
+    use crate::objects;
 
     use super::*;
 

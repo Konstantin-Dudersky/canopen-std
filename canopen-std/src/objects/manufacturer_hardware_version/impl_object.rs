@@ -1,4 +1,4 @@
-use crate::types::{AccessType, ByteString, Object, ObjectVar, Value};
+use canopen_std_types::{AccessType, ByteString, Object, ObjectVar, Value};
 
 use super::ManufacturerHardwareVersion;
 

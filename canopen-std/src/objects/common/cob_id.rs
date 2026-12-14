@@ -1,7 +1,6 @@
 use bitvec::{field::BitField, order::Lsb0, view::BitView};
+use canopen_std_types::{Error, Value};
 use embedded_can::{ExtendedId, Id, StandardId};
-
-use crate::{Error, types::Value};
 
 /// Декодировать COB ID из словаря.
 ///

@@ -1,9 +1,6 @@
 use bitvec::{field::BitField, order::Lsb0, view::BitView};
 
-use crate::{
-    Error,
-    types::{AccessType, Entry, EntryRecord, Value},
-};
+use canopen_std_types::{AccessType, Entry, EntryRecord, Error, Value};
 
 /// Элемент маппинга PDO (TPDO или RPDO)
 #[derive(Debug)]
