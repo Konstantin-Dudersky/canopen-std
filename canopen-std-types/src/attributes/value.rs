@@ -88,7 +88,7 @@ impl Value {
             Value::Boolean(_) => todo!(),
             Value::Integer8(_) => todo!(),
             Value::Integer16(_) => todo!(),
-            Value::Integer32(_) => todo!(),
+            Value::Integer32(v) => buf[start..stop].store_le(*v),
             Value::Unsigned8(v) => buf[start..stop].store_le(*v),
             Value::Unsigned16(v) => buf[start..stop].store_le(*v),
             Value::Unsigned32(_) => todo!(),
@@ -152,7 +152,10 @@ impl Value {
                 Value::Integer8(v)
             }
             DataType::Integer16 => todo!(),
-            DataType::Integer32 => todo!(),
+            DataType::Integer32 => {
+                let v = buf.load_be();
+                Value::Unsigned32(v)
+            }
             DataType::Unsigned8 => {
                 let v = buf.load_be();
                 Value::Unsigned8(v)

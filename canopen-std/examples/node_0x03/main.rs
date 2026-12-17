@@ -24,7 +24,9 @@ async fn main() {
         input: rx_to_canopen,
         output: tx_from_canopen,
         node_id: 0x03,
-        eds_file: include_str!("/mnt/data/projects/ek_modules_eds_dbc/EDS/EK-IO-DQ-v0.2.0.eds"),
+        eds_file: include_str!(
+            "../../../../ek-firmware/ek_modules_eds_dbc/EDS/EK-IO-DQ-v0.2.0.eds"
+        ),
         objects: vec![
             objects::ProducerHeartbeatTime {
                 heartbeat_time: Duration::from_millis(500),

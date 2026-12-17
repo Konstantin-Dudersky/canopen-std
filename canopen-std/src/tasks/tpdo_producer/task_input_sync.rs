@@ -1,8 +1,10 @@
 use tokio::sync::{broadcast, mpsc};
 
-use crate::Error;
+use crate::{Error, tasks::try_send_and_check::TrySendAndCheck};
 
 use super::int_msg::IntMsg;
+
+const TASK_NAME: &str = "TpdoProducer / TaskInputSync";
 
 pub struct TaskInputSync {
     pub input: broadcast::Receiver<Option<u8>>,
@@ -12,11 +14,12 @@ pub struct TaskInputSync {
 impl TaskInputSync {
     pub async fn run(mut self) -> Result<(), Error> {
         while let Ok(counter) = self.input.recv().await {
-            self.output.send(IntMsg::Sync(counter)).await.unwrap()
+            self.output
+                .try_send_and_check(IntMsg::Sync(counter), TASK_NAME)?
         }
 
         Err(Error::TaskEnded {
-            description: "TpdoProducer / TaskInputSync".into(),
+            description: TASK_NAME.into(),
         })
     }
 }

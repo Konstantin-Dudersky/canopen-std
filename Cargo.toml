@@ -26,10 +26,16 @@ bitvec = { version = "1.1.1" }
 tokio = { version = "1.54.2", default-features = false, features = [ "macros", "rt", "sync", "time" ] }
 thiserror = { version = "2.0.21" }
 serde = { version = "1.0.230", features = [ "derive" ] }
-tracing = { version = "0.1.44" }
+tracing = { version = "0.1.45" }
+canopen-std-types = { path = "./canopen-std-types" }
+
 
 [workspace.lints.clippy]
+todo = "warn"
 unwrap_used = "warn"
+magic_number_literals = "warn"
+approx_constant = "warn"
+large_number_literals = "warn"
 
 [workspace.lints.rust]
 missing_docs = "warn"

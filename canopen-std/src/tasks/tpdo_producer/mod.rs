@@ -83,6 +83,7 @@ impl TaskTpdoProducer {
         let task = task_main::TaskMain {
             input: rx,
             output: self.output,
+            output_internal: tx.clone(),
             od: self.od.clone(),
             config,
             mapping,

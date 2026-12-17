@@ -1,14 +1,16 @@
 use std::{sync::Arc, time::Duration};
 
 use tokio::{
-    sync::{mpsc, Notify},
+    sync::{Notify, mpsc},
     time::sleep,
 };
 use tracing::trace;
 
-use crate::Error;
+use crate::{Error, tasks::try_send_and_check::TrySendAndCheck};
 
 use super::int_msg::IntMsg;
+
+const TASK_NAME: &str = "TpdoProducer/Timer";
 
 pub struct Timer<T>
 where
@@ -31,7 +33,10 @@ where
             tokio::select! {
                 // Таймер истёк — отправляем PDO принудительно
                 _ = sleep(self.interval) => {
-                    self.output.send(self.value).await.unwrap();
+                    self.output.try_send_and_check(
+                        self.value,
+                        TASK_NAME,
+                    )?;
                     trace!("Timer {:?} elapsed", self.value);
                     self.timer_reset.notified().await;
 

@@ -4,4 +4,7 @@ pub enum IntMsg {
     OdChanged,
     EventTimer,
     InhibitTimer,
+
+    /// Отправка сообщения при работающем таймере EventTimer
+    SendInEventTimer,
 }
