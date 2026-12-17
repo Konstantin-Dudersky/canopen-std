@@ -148,16 +148,16 @@ impl Value {
                 Value::Boolean(v)
             }
             DataType::Integer8 => {
-                let v = buf.load_be();
+                let v = buf.load_le();
                 Value::Integer8(v)
             }
             DataType::Integer16 => todo!(),
             DataType::Integer32 => {
-                let v = buf.load_be();
-                Value::Unsigned32(v)
+                let v = buf.load_le();
+                Value::Integer32(v)
             }
             DataType::Unsigned8 => {
-                let v = buf.load_be();
+                let v = buf.load_le();
                 Value::Unsigned8(v)
             }
             DataType::Unsigned16 => todo!(),
